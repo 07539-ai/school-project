@@ -1,0 +1,6 @@
+{
+  "name": "ระบบส่งใบตอบรับออนไลน์และแจ้งเตือน",
+  "description": "ระบบส่งใบตอบรับออนไลน์สำหรับผู้ปกครอง โรงเรียนจิตรลดา พร้อมระบบลงลายมือชื่อดิจิทัล แจ้งเตือนกำหนดส่งผ่าน Gmail และ Google Calendar",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
