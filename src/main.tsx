@@ -1,5 +1,6 @@
 import React, { StrictMode, ErrorInfo, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { AlertCircle, RotateCw } from 'lucide-react';
 import App from './App.tsx';
 import './index.css';
 
@@ -29,25 +30,29 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
   override render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6 text-center">
-          <div className="max-w-md bg-white p-8 rounded-2xl shadow-xl border border-slate-200">
-            <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4 font-bold text-xl">
-              !
+        <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)] p-6">
+          <div className="max-w-md w-full bg-[var(--bg-surface)] p-7 rounded-xl border border-[var(--border-default)] text-left space-y-4">
+            <div className="w-10 h-10 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 flex items-center justify-center">
+              <AlertCircle className="w-5 h-5" strokeWidth={1.75} />
             </div>
-            <h2 className="text-lg font-bold text-slate-800 mb-2">
-              เกิดข้อผิดพลาดในการแสดงผล
-            </h2>
-            <p className="text-xs text-slate-500 mb-5 leading-relaxed">
-              {this.state.error?.message || 'โปรดลองรีเฟรชหน้าเว็บใหม่อีกครั้ง'}
-            </p>
+            <div className="space-y-1">
+              <h2 className="text-lg font-semibold text-[var(--text-primary)]">
+                เกิดข้อผิดพลาดในการแสดงผล
+              </h2>
+              <p className="text-sm text-[var(--text-secondary)] leading-[1.65]">
+                {this.state.error?.message || 'โปรดลองโหลดหน้าเว็บใหม่อีกครั้ง'}
+              </p>
+            </div>
             <button
+              type="button"
               onClick={() => {
                 this.setState({ hasError: false, error: null });
                 window.location.reload();
               }}
-              className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-medium transition shadow-md shadow-blue-600/20"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white rounded-lg text-sm font-medium cursor-pointer"
             >
-              โหลดหน้าใหม่
+              <RotateCw className="w-4 h-4" strokeWidth={1.75} />
+              <span>โหลดหน้าใหม่</span>
             </button>
           </div>
         </div>
@@ -62,5 +67,5 @@ createRoot(document.getElementById('root')!).render(
     <ErrorBoundary>
       <App />
     </ErrorBoundary>
-  </StrictMode>,
+  </StrictMode>
 );

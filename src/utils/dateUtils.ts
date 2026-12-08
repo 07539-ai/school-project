@@ -21,9 +21,9 @@ export function getDeadlineStatus(deadlineIso: string): DeadlineStatus {
     return {
       status: 'expired',
       label: 'ครบกำหนดส่งแล้ว',
-      badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
-      borderClass: 'border-rose-300',
-      bgClass: 'bg-rose-50',
+      badgeClass: 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-800/60',
+      borderClass: 'border-rose-300 dark:border-rose-800/60',
+      bgClass: 'bg-rose-50 dark:bg-rose-950/40',
       diffHours: 0,
       diffDays: 0,
       timeRemainingText: 'หมดเขตการส่งแล้ว',
@@ -47,10 +47,10 @@ export function getDeadlineStatus(deadlineIso: string): DeadlineStatus {
   if (diffHours <= 24) {
     return {
       status: 'urgent',
-      label: 'ด่วนมาก! ใกล้หมดเขต',
-      badgeClass: 'bg-rose-100 text-rose-800 border-rose-300 animate-pulse',
-      borderClass: 'border-rose-400',
-      bgClass: 'bg-rose-50',
+      label: 'ด่วนมาก · ใกล้หมดเขต',
+      badgeClass: 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-800/60',
+      borderClass: 'border-rose-300 dark:border-rose-800/60',
+      bgClass: 'bg-rose-50 dark:bg-rose-950/40',
       diffHours,
       diffDays,
       timeRemainingText,
@@ -63,9 +63,9 @@ export function getDeadlineStatus(deadlineIso: string): DeadlineStatus {
     return {
       status: 'approaching',
       label: 'ใกล้ถึงกำหนดส่ง',
-      badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
-      borderClass: 'border-amber-300',
-      bgClass: 'bg-amber-50',
+      badgeClass: 'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-800/60',
+      borderClass: 'border-amber-300 dark:border-amber-800/60',
+      bgClass: 'bg-amber-50 dark:bg-amber-950/40',
       diffHours,
       diffDays,
       timeRemainingText,
@@ -77,9 +77,9 @@ export function getDeadlineStatus(deadlineIso: string): DeadlineStatus {
   return {
     status: 'normal',
     label: 'เปิดรับตามปกติ',
-    badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-    borderClass: 'border-emerald-200',
-    bgClass: 'bg-emerald-50',
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800/60',
+    borderClass: 'border-emerald-200 dark:border-emerald-800/60',
+    bgClass: 'bg-emerald-50 dark:bg-emerald-950/40',
     diffHours,
     diffDays,
     timeRemainingText,
@@ -154,7 +154,7 @@ export function generateDeadlineReminderEmailHtml({
   teacherPhone: string;
 }): string {
   return `
-    <div style="font-family: 'Inter', 'IBM Plex Sans Thai', 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;">
+    <div style="font-family: 'IBM Plex Sans Thai', 'Anuphan', 'Segoe UI', sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;">
       <div style="background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); color: #ffffff; padding: 24px; border-radius: 8px 8px 0 0; text-align: center;">
         <h2 style="margin: 0 0 6px 0; font-size: 20px; font-weight: 600;">${schoolName}</h2>
         <p style="margin: 0; font-size: 14px; opacity: 0.9;">ระบบส่งใบตอบรับออนไลน์และแจ้งเตือนผู้ปกครอง</p>
@@ -230,7 +230,7 @@ export function generateSubmissionReceiptEmailHtml({
   schoolName: string;
 }): string {
   return `
-    <div style="font-family: 'Inter', 'IBM Plex Sans Thai', 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;">
+    <div style="font-family: 'IBM Plex Sans Thai', 'Anuphan', 'Segoe UI', sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;">
       <div style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; padding: 24px; border-radius: 8px 8px 0 0; text-align: center;">
         <h2 style="margin: 0 0 6px 0; font-size: 20px; font-weight: 600;">หลักฐานการส่งใบตอบรับออนไลน์</h2>
         <p style="margin: 0; font-size: 14px; opacity: 0.9;">${schoolName}</p>

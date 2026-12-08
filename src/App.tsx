@@ -79,6 +79,15 @@ export default function App() {
   const [selectedFormId, setSelectedFormId] = useState<string>(INITIAL_FORMS[0].id);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      const saved = localStorage.getItem('cds_theme_mode');
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 'light';
+  });
 
   // Modals state
   const [latestSubmission, setLatestSubmission] = useState<Submission | null>(null);
@@ -102,6 +111,20 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('cds_my_parent_submission_ids_v1', JSON.stringify(mySubmissionIds));
   }, [mySubmissionIds]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem('cds_theme_mode', theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
 
   // Initialize Firebase Auth listener
   useEffect(() => {
@@ -185,7 +208,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col font-sans">
       {/* Navigation Header with role switcher & Google Auth */}
       <Navbar
         currentRole={currentRole}
@@ -198,10 +221,12 @@ export default function App() {
           setAccessToken(token);
         }}
         urgentCount={urgentCount}
+        theme={theme}
+        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
       />
 
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Deadline Warning Banner across the app */}
         <DeadlineBanner
           forms={formsForBanner}
@@ -260,17 +285,22 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="mt-auto border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-slate-700">
+      <footer className="mt-auto border-t border-[var(--border-default)] bg-[var(--bg-surface)] py-5 text-xs text-[var(--text-secondary)]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/assets/aistudio/CD-Logo-TH_Color-3D_9f79d3c7.png"
+              alt="ตราโรงเรียนจิตรลดา"
+              className="h-7 w-auto object-contain shrink-0"
+            />
+            <span className="font-medium text-[var(--text-primary)]">
               ระบบส่งใบตอบรับออนไลน์และแจ้งเตือนกำหนดส่ง
             </span>
-            <span>•</span>
+            <span className="text-[var(--text-tertiary)]" aria-hidden="true">·</span>
             <span>โรงเรียนจิตรลดา</span>
           </div>
-          <div className="flex items-center gap-3 text-slate-400">
-            <span>เชื่อมต่อกับ Google Workspace (Gmail & Calendar)</span>
+          <div className="text-[var(--text-tertiary)]">
+            Google Workspace (Gmail & Calendar)
           </div>
         </div>
       </footer>

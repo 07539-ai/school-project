@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Users,
   Clock,
-  ExternalLink,
 } from 'lucide-react';
 import { ConsentForm, Student, Submission, ReminderLog } from '../types';
 import {
@@ -45,7 +44,6 @@ export const SendReminderModal: React.FC<SendReminderModalProps> = ({
   const [previewOpen, setPreviewOpen] = useState(false);
   const [formNotice, setFormNotice] = useState<string | null>(null);
 
-  // Find students who haven't submitted yet
   const submittedStudentNames = new Set(
     submissions
       .filter((s) => s.formId === form.id)
@@ -56,7 +54,6 @@ export const SendReminderModal: React.FC<SendReminderModalProps> = ({
     (std) => !submittedStudentNames.has(std.name.trim().toLowerCase())
   );
 
-  // Initialize pending selected based on initialSelectedStudentId if provided
   React.useEffect(() => {
     if (initialSelectedStudentId && pendingStudents.some((s) => s.id === initialSelectedStudentId)) {
       setSelectedStudentIds([initialSelectedStudentId]);
@@ -161,73 +158,80 @@ export const SendReminderModal: React.FC<SendReminderModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl border border-slate-100 relative my-auto max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-zinc-950/50 dark:bg-black/70 flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-[var(--bg-surface)] rounded-xl max-w-xl w-full p-6 border border-[var(--border-default)] shadow-lg relative my-auto max-h-[92vh] overflow-y-auto">
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition"
+          aria-label="ปิดหน้าต่าง"
+          className="absolute top-4 right-4 p-2 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] rounded-lg hover:bg-[var(--bg-subtle)] cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" strokeWidth={1.75} />
         </button>
 
         {/* Modal Header */}
-        <div className="flex items-start gap-3 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-            <Mail className="w-5 h-5" />
+        <div className="flex items-start gap-3 mb-4 pr-8 pb-4 border-b border-[var(--border-default)]">
+          <div className="w-10 h-10 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 flex items-center justify-center shrink-0">
+            <Mail className="w-5 h-5" strokeWidth={1.75} />
           </div>
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
-              ระบบส่งแจ้งเตือนผ่าน Gmail
-            </span>
-            <h2 className="text-lg font-bold text-slate-900 mt-1">
-              ส่งอีเมลแจ้งเตือนผู้ปกครองเมื่อใกล้ถึงกำหนดส่ง
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+              <span className="font-semibold text-rose-700 dark:text-rose-300">แจ้งเตือนผ่าน Gmail</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono">{form.code}</span>
+            </div>
+            <h2 className="text-base sm:text-lg font-semibold text-[var(--text-primary)] mt-0.5">
+              ส่งอีเมลแจ้งเตือนผู้ปกครอง
             </h2>
-            <p className="text-xs text-slate-500">
-              {form.title} ({form.code})
+            <p className="text-xs text-[var(--text-secondary)] truncate mt-0.5">
+              {form.title}
             </p>
           </div>
         </div>
 
-        {/* Deadline Status Alert */}
-        <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 mb-4 flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-amber-700 shrink-0" />
+        {/* Deadline Metadata Strip */}
+        <div className="p-3.5 rounded-lg bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div className="flex items-start gap-2">
+            <Clock className="w-4 h-4 text-amber-800 dark:text-amber-300 shrink-0 mt-0.5" strokeWidth={1.75} />
             <div>
-              <span className="font-semibold text-amber-900 block">
+              <span className="font-semibold text-[var(--text-primary)] block">
                 กำหนดส่ง: {formatThaiDateTime(form.deadline)}
               </span>
-              <span className="text-amber-700">
-                สถานะ: {deadlineInfo.timeRemainingText} ({deadlineInfo.label})
+              <span className="text-amber-900 dark:text-amber-200">
+                {deadlineInfo.timeRemainingText} · {deadlineInfo.label}
               </span>
             </div>
           </div>
-          <span className="font-bold text-slate-700 bg-white px-2 py-1 rounded border border-amber-200">
+          <span className="self-start sm:self-center font-semibold text-amber-900 dark:text-amber-200 bg-[var(--bg-surface)] px-2.5 py-1 rounded-md border border-amber-200 dark:border-amber-800/60 tabular-nums shrink-0">
             ยังไม่ส่ง {pendingStudents.length} คน
           </span>
         </div>
 
         {/* Send Results feedback */}
         {sendResults ? (
-          <div className="space-y-4 my-4">
-            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-              <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
-              <h3 className="text-sm font-bold text-emerald-900">
-                ส่งการแจ้งเตือนทาง Gmail เรียบร้อยแล้ว
-              </h3>
-              <p className="text-xs text-emerald-700 mt-1">
-                สำเร็จ: {sendResults.success} ฉบับ • ไม่สำเร็จ: {sendResults.failed} ฉบับ
-              </p>
+          <div className="space-y-4 my-2">
+            <div className="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-emerald-300 shrink-0 mt-0.5" strokeWidth={1.75} />
+              <div>
+                <h3 className="text-sm font-semibold text-emerald-900 dark:text-emerald-200">
+                  ส่งการแจ้งเตือนทาง Gmail เรียบร้อยแล้ว
+                </h3>
+                <p className="text-xs text-emerald-800 dark:text-emerald-300 mt-0.5 tabular-nums">
+                  สำเร็จ {sendResults.success} ฉบับ · ไม่สำเร็จ {sendResults.failed} ฉบับ
+                </p>
+              </div>
             </div>
 
-            <div className="max-h-40 overflow-y-auto bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs text-slate-600 space-y-1">
+            <div className="max-h-40 overflow-y-auto bg-[var(--bg-subtle)] p-3 rounded-lg border border-[var(--border-default)] text-xs text-[var(--text-secondary)] space-y-1.5">
               {sendResults.messages.map((m, idx) => (
                 <div key={idx}>{m}</div>
               ))}
             </div>
 
             <button
+              type="button"
               onClick={onClose}
-              className="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 transition"
+              className="w-full py-2.5 rounded-lg bg-[var(--accent-primary)] text-white text-sm font-medium hover:bg-[var(--accent-hover)] cursor-pointer"
             >
               ปิดหน้าต่าง
             </button>
@@ -237,14 +241,14 @@ export const SendReminderModal: React.FC<SendReminderModalProps> = ({
             {/* Student Selection List */}
             <div className="mb-4">
               <div className="flex items-center justify-between mb-2">
-                <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-blue-700" />
-                  รายชื่อผู้ปกครองที่ยังไม่ได้ส่งแบบตอบรับ ({pendingStudents.length} คน)
+                <label className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5 text-[var(--accent-ink)]" strokeWidth={1.75} />
+                  <span>รายชื่อผู้ปกครองที่ยังไม่ได้ส่ง ({pendingStudents.length} คน)</span>
                 </label>
                 <button
                   type="button"
                   onClick={toggleSelectAll}
-                  className="text-xs text-blue-600 hover:text-blue-800 font-medium"
+                  className="text-xs text-[var(--accent-ink)] hover:underline font-medium cursor-pointer"
                 >
                   {selectedStudentIds.length === pendingStudents.length
                     ? 'ยกเลิกการเลือกทั้งหมด'
@@ -253,33 +257,33 @@ export const SendReminderModal: React.FC<SendReminderModalProps> = ({
               </div>
 
               {pendingStudents.length === 0 ? (
-                <div className="p-4 bg-slate-50 rounded-xl text-center text-xs text-slate-500 border border-slate-200">
-                  นักเรียนทุกคนส่งใบตอบรับครบถ้วนแล้ว!
+                <div className="p-4 bg-[var(--bg-subtle)] rounded-lg text-center text-xs text-[var(--text-secondary)] border border-[var(--border-default)]">
+                  นักเรียนทุกคนส่งใบตอบรับครบถ้วนแล้ว
                 </div>
               ) : (
-                <div className="max-h-52 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100">
+                <div className="max-h-52 overflow-y-auto border border-[var(--border-default)] rounded-lg divide-y divide-[var(--border-default)]">
                   {pendingStudents.map((std) => (
                     <label
                       key={std.id}
-                      className="flex items-center justify-between p-2.5 hover:bg-slate-50 cursor-pointer text-xs"
+                      className="flex items-center justify-between gap-3 p-3 hover:bg-[var(--bg-canvas)] cursor-pointer text-xs"
                     >
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <input
                           type="checkbox"
                           checked={selectedStudentIds.includes(std.id)}
                           onChange={() => toggleStudent(std.id)}
-                          className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300"
+                          className="w-4 h-4 rounded text-[var(--accent-primary)] border-[var(--border-strong)] shrink-0"
                         />
-                        <div>
-                          <div className="font-medium text-slate-900">
+                        <div className="min-w-0">
+                          <div className="font-medium text-[var(--text-primary)] truncate">
                             {std.name} ({std.classroom} เลขที่ {std.number})
                           </div>
-                          <div className="text-[11px] text-slate-500">
-                            ผู้ปกครอง: {std.parentName} ({std.parentPhone})
+                          <div className="text-[11px] text-[var(--text-secondary)] truncate">
+                            ผู้ปกครอง: {std.parentName} · {std.parentPhone}
                           </div>
                         </div>
                       </div>
-                      <span className="font-mono text-[11px] text-slate-500">
+                      <span className="font-mono text-[11px] text-[var(--text-secondary)] shrink-0 hidden sm:inline">
                         {std.parentEmail}
                       </span>
                     </label>
@@ -293,40 +297,40 @@ export const SendReminderModal: React.FC<SendReminderModalProps> = ({
               <button
                 type="button"
                 onClick={() => setPreviewOpen(!previewOpen)}
-                className="text-xs font-medium text-slate-600 hover:text-slate-900 flex items-center gap-1"
+                className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-4 cursor-pointer"
               >
-                <span>{previewOpen ? 'ซ่อนตัวอย่างอีเมล' : 'ดูตัวอย่างเนื้อหาอีเมลที่จะส่ง'}</span>
+                {previewOpen ? 'ซ่อนตัวอย่างเนื้อหาอีเมล' : 'ดูตัวอย่างเนื้อหาอีเมลที่จะส่ง'}
               </button>
 
               {previewOpen && (
-                <div className="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700 space-y-1.5 font-sans">
+                <div className="mt-2.5 p-3.5 bg-[var(--bg-subtle)] rounded-lg border border-[var(--border-default)] text-xs text-[var(--text-secondary)] space-y-1.5 leading-[1.65]">
                   <div>
-                    <strong>หัวเรื่อง:</strong> [ด่วน - ใกล้ถึงกำหนดส่ง] แจ้งเตือนส่งแบบตอบรับ: {form.title}
+                    <strong className="text-[var(--text-primary)]">หัวเรื่อง:</strong> [ด่วน - ใกล้ถึงกำหนดส่ง] แจ้งเตือนส่งแบบตอบรับ: {form.title}
                   </div>
                   <div>
-                    <strong>เนื้อหา:</strong> เรียน ผู้ปกครอง ทางโรงเรียนขอเรียนแจ้งเตือนว่าขณะนี้ใกล้ถึงกำหนดเวลาปิดรับใบตอบรับ ({deadlineInfo.timeRemainingText}) กำหนดส่งภายใน {formatThaiDateTime(form.deadline)} กรุณาดำเนินการกรอกข้อมูลและลงลายมือชื่อออนไลน์
+                    <strong className="text-[var(--text-primary)]">เนื้อหา:</strong> เรียน ผู้ปกครอง ทางโรงเรียนขอเรียนแจ้งเตือนว่าขณะนี้ใกล้ถึงกำหนดเวลาปิดรับใบตอบรับ ({deadlineInfo.timeRemainingText}) กำหนดส่งภายใน {formatThaiDateTime(form.deadline)} กรุณาดำเนินการกรอกข้อมูลและลงลายมือชื่อออนไลน์
                   </div>
                 </div>
               )}
             </div>
 
             {formNotice && (
-              <div className="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <div className="mb-4 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" strokeWidth={1.75} />
                 <span>{formNotice}</span>
               </div>
             )}
 
             {/* Submit Action */}
-            <div className="space-y-2">
+            <div className="pt-2 border-t border-[var(--border-default)]">
               <button
                 type="button"
                 id="btn-confirm-send-gmail"
                 onClick={handleSendReminders}
                 disabled={sending || selectedStudentIds.length === 0}
-                className="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-md shadow-rose-600/20 disabled:opacity-50"
+                className="w-full py-2.5 px-4 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-4 h-4" strokeWidth={1.75} />
                 <span>
                   {sending
                     ? 'กำลังส่งอีเมลผ่าน Gmail...'

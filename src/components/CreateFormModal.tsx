@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Plus, Calendar, Clock, FileText, MapPin, User, AlertCircle } from 'lucide-react';
+import { X, Plus, Calendar, Clock, MapPin, AlertCircle } from 'lucide-react';
 import { ConsentForm } from '../types';
 
 interface CreateFormModalProps {
@@ -19,11 +19,11 @@ export const CreateFormModal: React.FC<CreateFormModalProps> = ({
   const [description, setDescription] = useState('');
   const [activityDate, setActivityDate] = useState('2026-09-25T08:30');
   const [location, setLocation] = useState('');
-  const [deadline, setDeadline] = useState('2026-09-12T16:30'); // default approaching deadline
+  const [deadline, setDeadline] = useState('2026-09-12T16:30');
   const [totalExpectedStudents, setTotalExpectedStudents] = useState(35);
-  const [teacherName, setTeacherName] = useState('ครูประจำชั้น');
-  const [teacherPhone, setTeacherPhone] = useState('081-999-8888');
-  const [teacherEmail, setTeacherEmail] = useState('teacher@cds.ac.th');
+  const [teacherName] = useState('ครูประจำชั้น');
+  const [teacherPhone] = useState('081-999-8888');
+  const [teacherEmail] = useState('teacher@cds.ac.th');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -76,33 +76,35 @@ export const CreateFormModal: React.FC<CreateFormModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl border border-slate-100 relative my-auto max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-zinc-950/50 dark:bg-black/70 flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-[var(--bg-surface)] rounded-xl max-w-xl w-full p-6 border border-[var(--border-default)] shadow-lg relative my-auto max-h-[92vh] overflow-y-auto">
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition"
+          aria-label="ปิดหน้าต่าง"
+          className="absolute top-4 right-4 p-2 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] rounded-lg hover:bg-[var(--bg-subtle)] cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" strokeWidth={1.75} />
         </button>
 
-        <div className="flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-900 flex items-center justify-center shrink-0">
-            <Plus className="w-5 h-5" />
+        <div className="flex items-start gap-3 mb-5 pr-8 pb-4 border-b border-[var(--border-default)]">
+          <div className="w-10 h-10 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-ink)] flex items-center justify-center shrink-0">
+            <Plus className="w-5 h-5" strokeWidth={1.75} />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="text-base sm:text-lg font-semibold text-[var(--text-primary)]">
               สร้างแบบตอบรับ / ใบขอความยินยอมใหม่
             </h2>
-            <p className="text-xs text-slate-500">
-              กำหนดวันจัดกิจกรรมและกำหนดเวลาส่ง พร้อมระบบแจ้งเตือนอัตโนมัติ
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              กำหนดวันจัดกิจกรรมและเวลากำหนดส่ง พร้อมระบบแจ้งเตือนอัตโนมัติ
             </p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              ชื่อแบบตอบรับ / หัวข้อกิจกรรม <span className="text-rose-500">*</span>
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1.5">
+              ชื่อแบบตอบรับ / หัวข้อกิจกรรม <span className="text-rose-600">*</span>
             </label>
             <input
               type="text"
@@ -111,13 +113,13 @@ export const CreateFormModal: React.FC<CreateFormModalProps> = ({
               onChange={(e) => setTitle(e.target.value)}
               placeholder="เช่น ใบตอบรับกิจกรรมทัศนศึกษาท้องฟ้าจำลอง"
               required
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
+              className="w-full px-3 py-2 text-base sm:text-sm bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-lg focus:border-[var(--accent-primary)]"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-[var(--text-primary)] mb-1.5">
                 รหัสแบบฟอร์ม
               </label>
               <input
@@ -125,11 +127,11 @@ export const CreateFormModal: React.FC<CreateFormModalProps> = ({
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 required
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
+                className="w-full px-3 py-2 text-base sm:text-sm font-mono bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-lg focus:border-[var(--accent-primary)]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-[var(--text-primary)] mb-1.5">
                 กลุ่มเป้าหมาย / ระดับชั้น
               </label>
               <input
@@ -138,14 +140,14 @@ export const CreateFormModal: React.FC<CreateFormModalProps> = ({
                 onChange={(e) => setTargetClass(e.target.value)}
                 placeholder="เช่น ป.4/1 - ป.4/3"
                 required
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
+                className="w-full px-3 py-2 text-base sm:text-sm bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-lg focus:border-[var(--accent-primary)]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              รายละเอียดกิจกรรม / ข้อมูลสำคัญ <span className="text-rose-500">*</span>
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1.5">
+              รายละเอียดกิจกรรม / ข้อมูลสำคัญ <span className="text-rose-600">*</span>
             </label>
             <textarea
               value={description}
@@ -153,59 +155,59 @@ export const CreateFormModal: React.FC<CreateFormModalProps> = ({
               rows={3}
               placeholder="ระบุวัตถุประสงค์ กำหนดการ และข้อตกลงในการเข้าร่วม..."
               required
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
+              className="w-full px-3 py-2 text-base sm:text-sm leading-[1.65] bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-lg focus:border-[var(--accent-primary)]"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-blue-600" />
-                วันและเวลาจัดกิจกรรม
+              <label className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)] mb-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[var(--accent-ink)]" strokeWidth={1.75} />
+                <span>วันและเวลาจัดกิจกรรม</span>
               </label>
               <input
                 type="datetime-local"
                 value={activityDate}
                 onChange={(e) => setActivityDate(e.target.value)}
                 required
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
+                className="w-full px-3 py-2 text-base sm:text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-strong)] rounded-lg focus:border-[var(--accent-ink)]"
               />
             </div>
 
-            <div className="bg-amber-50 p-2.5 rounded-xl border border-amber-200">
-              <label className="block text-xs font-bold text-amber-900 mb-1 flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 text-amber-700" />
-                วันและเวลากำหนดส่ง (Deadline) <span className="text-rose-500">*</span>
+            <div>
+              <label className="flex items-center gap-1.5 text-xs font-medium text-amber-900 dark:text-amber-200 mb-1.5">
+                <Clock className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" strokeWidth={1.75} />
+                <span>วันและเวลากำหนดส่ง (Deadline) <span className="text-rose-600 dark:text-rose-400">*</span></span>
               </label>
               <input
                 type="datetime-local"
                 value={deadline}
                 onChange={(e) => setDeadline(e.target.value)}
                 required
-                className="w-full px-3 py-1.5 text-sm bg-white border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-hidden"
+                className="w-full px-3 py-2 text-base sm:text-sm bg-amber-50/40 dark:bg-amber-950/30 text-[var(--text-primary)] border border-amber-300 dark:border-amber-700/60 rounded-lg focus:border-amber-600 dark:focus:border-amber-400"
               />
-              <span className="text-[10px] text-amber-800 block mt-1">
-                ระบบจะเริ่มแสดงเตือนเมื่อใกล้ถึงเวลา 72 ชั่วโมงก่อนกำหนด
+              <span className="text-[11px] text-[var(--text-secondary)] block mt-1">
+                ระบบจะเริ่มแจ้งเตือนเมื่อเหลือเวลาน้อยกว่า 72 ชั่วโมง
               </span>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-rose-600" />
-                สถานที่จัดกิจกรรม
+              <label className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)] mb-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[var(--text-secondary)]" strokeWidth={1.75} />
+                <span>สถานที่จัดกิจกรรม</span>
               </label>
               <input
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="เช่น หอประชุมใหญ่"
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
+                className="w-full px-3 py-2 text-base sm:text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-strong)] rounded-lg focus:border-[var(--accent-ink)]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-[var(--text-primary)] mb-1.5">
                 จำนวนนักเรียนเป้าหมาย (คน)
               </label>
               <input
@@ -213,25 +215,33 @@ export const CreateFormModal: React.FC<CreateFormModalProps> = ({
                 value={totalExpectedStudents}
                 onChange={(e) => setTotalExpectedStudents(Number(e.target.value))}
                 min={1}
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
+                className="w-full px-3 py-2 text-base sm:text-sm tabular-nums bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-strong)] rounded-lg focus:border-[var(--accent-ink)]"
               />
             </div>
           </div>
 
           {errorMsg && (
-            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-xs">
-              {errorMsg}
+            <div className="flex items-center gap-2 p-3 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-200 rounded-lg text-xs font-medium">
+              <AlertCircle className="w-4 h-4 text-rose-700 dark:text-rose-300 shrink-0" strokeWidth={1.75} />
+              <span>{errorMsg}</span>
             </div>
           )}
 
-          <div className="pt-2">
+          <div className="pt-3 border-t border-[var(--border-default)] flex gap-2.5">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 py-2.5 px-4 rounded-lg border border-[var(--border-strong)] text-[var(--text-primary)] text-sm font-medium hover:bg-[var(--bg-subtle)] cursor-pointer"
+            >
+              ยกเลิก
+            </button>
             <button
               type="submit"
               id="btn-publish-new-form"
-              className="w-full py-3 px-4 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-medium text-sm flex items-center justify-center gap-2 transition shadow-md shadow-blue-900/10 cursor-pointer"
+              className="flex-2 py-2.5 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
-              <span>เผยแพร่แบบตอบรับออนไลน์ทันที</span>
+              <Plus className="w-4 h-4" strokeWidth={1.75} />
+              <span>เผยแพร่แบบตอบรับออนไลน์</span>
             </button>
           </div>
         </form>

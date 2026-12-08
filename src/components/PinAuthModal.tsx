@@ -75,40 +75,41 @@ export const PinAuthModal: React.FC<PinAuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border border-slate-200 relative my-auto animate-in fade-in zoom-in-95">
+    <div className="fixed inset-0 z-50 bg-zinc-950/50 dark:bg-black/70 flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-[var(--bg-surface)] rounded-xl max-w-sm w-full p-6 border border-[var(--border-default)] shadow-lg relative my-auto">
         <button
           type="button"
           onClick={onClose}
           aria-label="ปิดหน้าต่าง"
-          className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition cursor-pointer"
+          className="absolute top-4 right-4 p-2 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] rounded-lg hover:bg-[var(--bg-subtle)] cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" strokeWidth={1.75} />
         </button>
 
-        {/* Header */}
-        <div className="text-center space-y-2 mb-5">
-          <div className="w-14 h-14 rounded-2xl bg-[#0B1E3F] text-amber-300 flex items-center justify-center mx-auto shadow-lg shadow-blue-950/20">
+        {/* Left-Aligned Header */}
+        <div className="flex items-start gap-3 mb-5 pr-8">
+          <div className="w-10 h-10 rounded-lg bg-[var(--accent-primary)] text-white flex items-center justify-center shrink-0">
             {mode === 'elevate-admin' ? (
-              <ShieldCheck className="w-7 h-7" />
+              <ShieldCheck className="w-5 h-5" strokeWidth={1.75} />
             ) : (
-              <Lock className="w-7 h-7" />
+              <Lock className="w-5 h-5" strokeWidth={1.75} />
             )}
           </div>
-          <h2 className="text-lg font-bold text-slate-900">
-            {mode === 'elevate-admin'
-              ? 'ยืนยันรหัสผ่านแอดมิน (Admin)'
-              : 'เข้าสู่โหมด Admin / ครูผู้ดูแล'}
-          </h2>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            {mode === 'elevate-admin'
-              ? 'กรุณากรอกรหัสผ่านตัวเลข 6 หลักของแอดมินเพื่อแก้ไขสิทธิ์และการตั้งค่ารหัสผ่าน'
-              : 'กรุณากรอกรหัสผ่านตัวเลข 6 หลัก (แอดมิน หรือ ครู) ทุกครั้งก่อนเข้าใช้งาน'}
-          </p>
+          <div>
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+              {mode === 'elevate-admin'
+                ? 'ยืนยันรหัสผ่าน Admin'
+                : 'เข้าสู่โหมด Admin / ครูผู้ดูแล'}
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5 leading-relaxed">
+              {mode === 'elevate-admin'
+                ? 'กรอกรหัสผ่านตัวเลข 6 หลักของแอดมินเพื่อเข้าตั้งค่ารหัสผ่าน'
+                : 'กรอกรหัสผ่านตัวเลข 6 หลักทุกครั้งก่อนเข้าใช้งาน'}
+            </p>
+          </div>
         </div>
 
         <form onSubmit={handleFormSubmit} className="space-y-4">
-          {/* 6-Digit Display Boxes + Hidden/Interactive Input */}
           <div>
             <div className="relative">
               <div
@@ -121,14 +122,14 @@ export const PinAuthModal: React.FC<PinAuthModalProps> = ({
                   return (
                     <div
                       key={idx}
-                      className={`h-12 rounded-xl border-2 flex items-center justify-center text-lg font-bold transition-all ${
+                      className={`h-11 rounded-lg border flex items-center justify-center text-base font-mono font-semibold tabular-nums ${
                         error
-                          ? 'border-rose-400 bg-rose-50 text-rose-700'
+                          ? 'border-rose-400 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-200'
                           : isActive
-                          ? 'border-blue-900 bg-blue-50/50 text-blue-950 ring-2 ring-blue-900/15'
+                          ? 'border-[var(--accent-ink)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                           : char
-                          ? 'border-blue-800 bg-slate-50 text-slate-900'
-                          : 'border-slate-200 bg-white text-slate-400'
+                          ? 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
+                          : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-tertiary)]'
                       }`}
                     >
                       {char ? (showPin ? char : '•') : ''}
@@ -137,7 +138,6 @@ export const PinAuthModal: React.FC<PinAuthModalProps> = ({
                 })}
               </div>
 
-              {/* Actual numeric input for typing & mobile keyboard */}
               <input
                 ref={inputRef}
                 id="pin-auth-input"
@@ -149,23 +149,23 @@ export const PinAuthModal: React.FC<PinAuthModalProps> = ({
                 value={pin}
                 onChange={handleInputChange}
                 aria-label="รหัสผ่านตัวเลข 6 หลัก"
-                className="w-full mt-2.5 px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 text-center text-base sm:text-sm tracking-[0.4em] font-bold text-slate-900 bg-slate-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-900"
+                className="w-full mt-2.5 px-3.5 py-2.5 pr-10 rounded-lg border border-[var(--border-strong)] text-center text-base sm:text-sm font-mono tracking-[0.4em] font-semibold text-[var(--text-primary)] bg-[var(--bg-surface)] focus:border-[var(--accent-ink)]"
                 placeholder="••••••"
               />
               <button
                 type="button"
                 onClick={() => setShowPin((v) => !v)}
-                className="absolute right-3 bottom-2.5 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                className="absolute right-2.5 bottom-2 p-1.5 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] rounded-md cursor-pointer"
                 title={showPin ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
               >
-                {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPin ? <EyeOff className="w-4 h-4" strokeWidth={1.75} /> : <Eye className="w-4 h-4" strokeWidth={1.75} />}
               </button>
             </div>
           </div>
 
           {error && (
-            <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-200 text-xs font-medium">
+              <AlertCircle className="w-4 h-4 text-rose-700 dark:text-rose-300 shrink-0 mt-0.5" strokeWidth={1.75} />
               <span>{error}</span>
             </div>
           )}
@@ -177,7 +177,7 @@ export const PinAuthModal: React.FC<PinAuthModalProps> = ({
                 key={digit}
                 type="button"
                 onClick={() => handleDigitClick(digit)}
-                className="h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-blue-100 text-slate-900 font-bold text-base transition cursor-pointer"
+                className="h-11 rounded-lg bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] active:bg-[var(--accent-soft)] border border-[var(--border-default)] text-[var(--text-primary)] font-mono font-semibold text-base tabular-nums cursor-pointer"
               >
                 {digit}
               </button>
@@ -188,14 +188,14 @@ export const PinAuthModal: React.FC<PinAuthModalProps> = ({
                 setPin('');
                 setError(null);
               }}
-              className="h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs transition cursor-pointer"
+              className="h-11 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] border border-[var(--border-default)] text-[var(--text-secondary)] font-medium text-xs cursor-pointer"
             >
               ล้างค่า
             </button>
             <button
               type="button"
               onClick={() => handleDigitClick('0')}
-              className="h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-blue-100 text-slate-900 font-bold text-base transition cursor-pointer"
+              className="h-11 rounded-lg bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] active:bg-[var(--accent-soft)] border border-[var(--border-default)] text-[var(--text-primary)] font-mono font-semibold text-base tabular-nums cursor-pointer"
             >
               0
             </button>
@@ -203,18 +203,18 @@ export const PinAuthModal: React.FC<PinAuthModalProps> = ({
               type="button"
               onClick={handleBackspace}
               aria-label="ลบตัวเลข"
-              className="h-11 rounded-xl bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-700 flex items-center justify-center transition cursor-pointer"
+              className="h-11 rounded-lg bg-[var(--bg-surface)] hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-300 border border-[var(--border-default)] hover:border-rose-200 dark:hover:border-rose-800/60 text-[var(--text-secondary)] flex items-center justify-center cursor-pointer"
             >
-              <Delete className="w-5 h-5" />
+              <Delete className="w-4 h-4" strokeWidth={1.75} />
             </button>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex gap-2.5 pt-2">
+          <div className="flex gap-2.5 pt-2 border-t border-[var(--border-default)]">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 transition cursor-pointer"
+              className="flex-1 py-2.5 px-4 rounded-lg border border-[var(--border-strong)] text-[var(--text-primary)] text-xs sm:text-sm font-medium hover:bg-[var(--bg-subtle)] cursor-pointer"
             >
               ยกเลิก
             </button>
@@ -222,7 +222,7 @@ export const PinAuthModal: React.FC<PinAuthModalProps> = ({
               id="pin-auth-submit"
               type="submit"
               disabled={pin.length !== 6}
-              className="flex-2 py-2.5 px-4 rounded-xl bg-[#0B1E3F] hover:bg-blue-900 text-white text-xs font-bold transition shadow-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="flex-2 py-2.5 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white text-xs sm:text-sm font-semibold disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
             >
               ยืนยันรหัสผ่าน
             </button>

@@ -1,17 +1,14 @@
 import React from 'react';
 import { User } from 'firebase/auth';
 import {
-  FileText,
   UserCheck,
-  ShieldAlert,
+  ShieldCheck,
   LogOut,
-  Mail,
-  Calendar as CalendarIcon,
-  Sparkles,
   Lock,
 } from 'lucide-react';
 import { googleSignIn, logout } from '../services/googleAuth';
 import { AdminAccessRole } from '../utils/pinAuth';
+import { ThemeToggle } from './ThemeToggle';
 
 interface NavbarProps {
   currentRole: 'parent' | 'teacher';
@@ -21,6 +18,8 @@ interface NavbarProps {
   accessToken: string | null;
   onAuthChanged: (user: User | null, token: string | null) => void;
   urgentCount: number;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -28,9 +27,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   adminRole,
   onRoleChange,
   currentUser,
-  accessToken,
   onAuthChanged,
   urgentCount,
+  theme,
+  onToggleTheme,
 }) => {
   const [loading, setLoading] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
@@ -57,57 +57,56 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-2 sm:gap-4">
-          {/* Logo & School Name */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-900 text-white flex items-center justify-center shadow-md shadow-blue-900/10 shrink-0">
-              <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-blue-100" />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-bold text-slate-900 text-sm sm:text-base tracking-tight leading-tight">
-                  <span className="hidden xs:inline">ระบบ</span>ใบตอบรับออนไลน์
-                </span>
-                <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                  Google Workspace
-                </span>
-              </div>
-              <p className="text-[11px] sm:text-xs text-slate-500">โรงเรียนจิตรลดา</p>
+    <header className="sticky top-0 z-40 bg-[var(--bg-surface)] border-b border-[var(--border-default)]">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 gap-2 sm:gap-4">
+          {/* Zone 1: Brand Title */}
+          <div className="flex items-center gap-2 min-w-0 shrink-0">
+            <img
+              src="/assets/aistudio/CD-Logo-TH_Color-3D_9f79d3c7.png"
+              alt="ตราโรงเรียนจิตรลดา"
+              className="h-9 sm:h-10 w-auto object-contain shrink-0"
+            />
+            <div className="flex items-baseline gap-2 min-w-0">
+              <span className="font-semibold text-[var(--text-primary)] text-xs sm:text-base tracking-tight whitespace-nowrap">
+                <span className="hidden min-[440px]:inline sm:hidden">ใบตอบรับ</span>
+                <span className="hidden sm:inline">ระบบใบตอบรับออนไลน์</span>
+              </span>
+              <span className="hidden lg:inline text-xs text-[var(--text-tertiary)] whitespace-nowrap">
+                · โรงเรียนจิตรลดา
+              </span>
             </div>
           </div>
 
-          {/* Role Navigation Switcher */}
-          <div className="flex items-center bg-slate-100 p-0.5 sm:p-1 rounded-xl border border-slate-200">
+          {/* Zone 2: Segmented Mode Switcher */}
+          <div className="flex items-center bg-[var(--bg-subtle)] p-0.5 rounded-lg border border-[var(--border-default)] shrink-0">
             <button
               id="role-parent-tab"
+              type="button"
               onClick={() => onRoleChange('parent')}
-              className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                 currentRole === 'parent'
-                  ? 'bg-white text-blue-900 shadow-xs font-bold'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-default)] font-semibold'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
               }`}
             >
-              <UserCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-800" />
-              <span>
-                <span className="hidden sm:inline">ผู้ปกครอง (เซ็นรับ)</span>
-                <span className="sm:hidden">ผู้ปกครอง</span>
-              </span>
+              <UserCheck className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" strokeWidth={1.75} />
+              <span>ผู้ปกครอง</span>
             </button>
             <button
               id="role-teacher-tab"
+              type="button"
               onClick={() => onRoleChange('teacher')}
-              className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all relative cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                 currentRole === 'teacher'
-                  ? 'bg-white text-blue-900 shadow-xs font-bold'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-default)] font-semibold'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
               }`}
             >
               {currentRole === 'teacher' ? (
-                <ShieldAlert className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-600" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" strokeWidth={1.75} />
               ) : (
-                <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-600" />
+                <Lock className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" strokeWidth={1.75} />
               )}
               <span>
                 <span className="hidden sm:inline">
@@ -122,24 +121,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </span>
               </span>
               {urgentCount > 0 && (
-                <span className="ml-0.5 sm:ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-rose-500 text-white font-bold animate-pulse">
+                <span className="ml-0.5 px-1.5 py-0.2 rounded bg-rose-600 text-white text-[11px] font-mono font-semibold tabular-nums">
                   {urgentCount}
                 </span>
               )}
             </button>
           </div>
 
-          {/* Google Auth status */}
+          {/* Zone 3: Day/Night Toggle & Google Workspace Auth Action */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+
             {currentUser ? (
               <div className="flex items-center gap-2">
                 <div className="hidden md:flex flex-col items-end text-right">
-                  <div className="text-xs font-medium text-slate-800 truncate max-w-[150px]">
+                  <div className="text-xs font-medium text-[var(--text-primary)] truncate max-w-[160px]">
                     {currentUser.displayName || currentUser.email}
                   </div>
-                  <div className="flex items-center gap-1 text-[11px] text-emerald-600">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
-                    <span>เชื่อมต่อ Gmail & Calendar แล้ว</span>
+                  <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
+                    เชื่อมต่อ Gmail & Calendar
                   </div>
                 </div>
 
@@ -147,60 +147,63 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <img
                     src={currentUser.photoURL}
                     alt={currentUser.displayName || 'User'}
-                    className="w-8 h-8 rounded-full border border-slate-200"
+                    className="w-8 h-8 rounded-full border border-[var(--border-default)] object-cover"
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-800 text-xs font-bold flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-ink)] text-xs font-semibold flex items-center justify-center">
                     {currentUser.email?.[0].toUpperCase() || 'U'}
                   </div>
                 )}
 
                 <button
                   id="google-signout-button"
+                  type="button"
                   onClick={handleSignOut}
                   title="ออกจากระบบ"
-                  className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                  className="p-2 text-[var(--text-secondary)] hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg border border-transparent hover:border-rose-200 dark:hover:border-rose-800/60 cursor-pointer"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-4 h-4" strokeWidth={1.75} />
                 </button>
               </div>
             ) : (
               <button
                 id="google-signin-button"
+                type="button"
                 onClick={handleSignIn}
                 disabled={loading}
-                className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 transition shadow-xs disabled:opacity-60"
+                className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-lg text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <svg
                   className="w-4 h-4 shrink-0"
                   viewBox="0 0 48 48"
                   xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
                 >
                   <path
                     fill="#EA4335"
                     d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-                  ></path>
+                  />
                   <path
                     fill="#4285F4"
                     d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-                  ></path>
+                  />
                   <path
                     fill="#FBBC05"
                     d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-                  ></path>
+                  />
                   <path
                     fill="#34A853"
                     d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-                  ></path>
+                  />
                 </svg>
                 <span>
                   {loading ? (
                     'กำลังเชื่อมต่อ...'
                   ) : (
                     <>
-                      <span className="hidden sm:inline">เข้าสู่ระบบด้วย Google</span>
-                      <span className="sm:hidden">เข้าสู่ระบบ</span>
+                      <span className="hidden md:inline">เข้าสู่ระบบ Google</span>
+                      <span className="md:hidden">เข้าสู่ระบบ</span>
                     </>
                   )}
                 </span>
@@ -211,7 +214,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {errorMsg && (
-        <div className="bg-rose-50 border-b border-rose-200 px-4 py-1.5 text-center text-xs text-rose-700">
+        <div className="bg-rose-50 dark:bg-rose-950/60 border-t border-rose-200 dark:border-rose-800/60 px-4 py-2 text-center text-xs text-rose-800 dark:text-rose-200">
           {errorMsg}
         </div>
       )}

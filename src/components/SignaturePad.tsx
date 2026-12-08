@@ -13,8 +13,8 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [isEmpty, setIsEmpty] = useState(true);
-  const [penColor, setPenColor] = useState('#1e3a8a'); // Default royal blue ink
-  const [lineWidth, setLineWidth] = useState(2.5);
+  const [penColor, setPenColor] = useState('#16325B'); // Default academic navy ink
+  const [lineWidth] = useState(2.5);
   const historyRef = useRef<ImageData[]>([]);
 
   // Setup canvas resolution and context safely
@@ -141,7 +141,6 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Save history for undo safely
     try {
       if (canvas.width > 0 && canvas.height > 0) {
         historyRef.current.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
@@ -192,7 +191,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    historyRef.current.pop(); // remove current state
+    historyRef.current.pop();
     const previousState = historyRef.current[historyRef.current.length - 1];
     if (previousState) {
       try {
@@ -215,35 +214,37 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
   };
 
   return (
-    <div className="w-full">
+    <div className="w-full" data-required={required}>
       {/* Control bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-slate-600 flex items-center gap-1">
-            <PenTool className="w-3.5 h-3.5 text-blue-700" />
-            สีหมึก:
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[var(--border-default)]">
+        <div className="flex items-center gap-2.5">
+          <span className="text-xs font-medium text-[var(--text-secondary)] flex items-center gap-1.5">
+            <PenTool className="w-3.5 h-3.5 text-[var(--accent-ink)]" strokeWidth={1.75} />
+            <span>สีหมึก:</span>
           </span>
           <button
             type="button"
             id="pen-blue"
-            onClick={() => setPenColor('#1e3a8a')}
-            className={`w-6 h-6 rounded-full border-2 transition ${
-              penColor === '#1e3a8a'
-                ? 'border-blue-600 scale-110 shadow-xs'
-                : 'border-transparent'
-            } bg-[#1e3a8a]`}
+            onClick={() => setPenColor('#16325B')}
+            className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
+              penColor === '#16325B'
+                ? 'border-[var(--text-primary)] ring-2 ring-[var(--accent-border)]'
+                : 'border-transparent opacity-75 hover:opacity-100'
+            } bg-[#16325B]`}
             title="หมึกน้ำเงิน (ทางการ)"
+            aria-label="เลือกหมึกสีน้ำเงิน"
           />
           <button
             type="button"
             id="pen-black"
-            onClick={() => setPenColor('#0f172a')}
-            className={`w-6 h-6 rounded-full border-2 transition ${
-              penColor === '#0f172a'
-                ? 'border-slate-800 scale-110 shadow-xs'
-                : 'border-transparent'
-            } bg-[#0f172a]`}
+            onClick={() => setPenColor('#18181B')}
+            className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
+              penColor === '#18181B'
+                ? 'border-[var(--text-primary)] ring-2 ring-zinc-300 dark:ring-zinc-600'
+                : 'border-transparent opacity-75 hover:opacity-100'
+            } bg-[#18181B]`}
             title="หมึกดำ"
+            aria-label="เลือกหมึกสีดำ"
           />
         </div>
 
@@ -253,10 +254,10 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
             id="undo-signature"
             onClick={handleUndo}
             disabled={isEmpty}
-            className="flex items-center gap-1 px-2.5 py-1 text-xs text-slate-600 bg-slate-100 hover:bg-slate-200 rounded disabled:opacity-40 transition"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] border border-[var(--border-default)] rounded-md disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             title="ย้อนกลับ 1 เส้น"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
             <span>ย้อนกลับ</span>
           </button>
           <button
@@ -264,17 +265,17 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
             id="clear-signature"
             onClick={clearCanvas}
             disabled={isEmpty}
-            className="flex items-center gap-1 px-2.5 py-1 text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 rounded disabled:opacity-40 transition"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/60 rounded-md disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             title="ล้างลายเซ็น"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
             <span>ล้างลายเซ็น</span>
           </button>
         </div>
       </div>
 
-      {/* Signature Canvas Area */}
-      <div className="relative border-2 border-dashed border-slate-300 rounded-xl bg-white hover:border-blue-400 transition-colors overflow-hidden">
+      {/* Signature Canvas Area (Light paper kept intentionally for dark ink contrast) */}
+      <div className="relative border border-dashed border-[var(--border-strong)] rounded-lg bg-white hover:border-[var(--accent-ink)] overflow-hidden">
         <canvas
           ref={canvasRef}
           id="parent-signature-canvas"
@@ -289,25 +290,28 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
           style={{ touchAction: 'none' }}
         />
 
-        {/* Guideline line */}
-        <div className="absolute left-8 right-8 bottom-10 border-b border-slate-200 pointer-events-none flex items-center justify-between text-[11px] text-slate-300">
+        {/* Signature Baseline */}
+        <div className="absolute left-8 right-8 bottom-9 border-b border-zinc-300 pointer-events-none flex items-center justify-between text-[11px] text-zinc-500">
           <span>(ลงลายมือชื่อผู้ปกครอง)</span>
-          <span>✕</span>
         </div>
 
         {/* Empty state hint */}
         {isEmpty && (
-          <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center text-slate-400">
-            <PenTool className="w-6 h-6 mb-1 opacity-50" />
-            <span className="text-sm font-medium">ใช้เมาส์หรือนิ้วมือเซ็นชื่อที่นี่</span>
-            <span className="text-xs text-slate-400">ลายเซ็นจะถูกบันทึกอย่างปลอดภัย</span>
+          <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center text-zinc-500 px-4 text-center">
+            <PenTool className="w-5 h-5 mb-1.5 opacity-60" strokeWidth={1.75} />
+            <span className="text-sm font-medium text-zinc-700">
+              ใช้เมาส์หรือนิ้วมือเซ็นชื่อในกรอบนี้
+            </span>
+            <span className="text-xs mt-0.5 text-zinc-500">
+              ลายเซ็นจะถูกบันทึกเป็นหลักฐานดิจิทัล
+            </span>
           </div>
         )}
 
         {!isEmpty && (
-          <div className="absolute top-2 right-2 pointer-events-none flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full text-[11px] font-medium border border-emerald-200">
-            <Check className="w-3 h-3" />
-            <span>บันทึกลายเซ็นแล้ว</span>
+          <div className="absolute top-2.5 right-2.5 pointer-events-none inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-md text-xs font-medium border border-emerald-200">
+            <Check className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <span>ลงลายมือชื่อแล้ว</span>
           </div>
         )}
       </div>

@@ -3,19 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/assets/aistudio/CD-Logo-TH_Color-3D_9f79d3c7.png" />
     <title>ระบบส่งใบตอบรับออนไลน์และแจ้งเตือน</title>
     <meta name="description" content="ระบบส่งใบตอบรับออนไลน์สำหรับผู้ปกครอง โรงเรียนจิตรลดา พร้อมระบบลงลายมือชื่อดิจิทัล แจ้งเตือนกำหนดส่งผ่าน Gmail และ Google Calendar" />
     <meta property="og:title" content="ระบบส่งใบตอบรับออนไลน์และแจ้งเตือน" />
     <meta property="og:description" content="ระบบส่งใบตอบรับออนไลน์สำหรับผู้ปกครอง โรงเรียนจิตรลดา พร้อมระบบลงลายมือชื่อดิจิทัล แจ้งเตือนกำหนดส่งผ่าน Gmail และ Google Calendar" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      try {
+        if (localStorage.getItem('cds_theme_mode') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
   </head>
-  <body class="font-sans bg-slate-50 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+  <body class="font-sans bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--accent-ink)]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

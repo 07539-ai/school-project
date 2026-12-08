@@ -1,12 +1,11 @@
 import React from 'react';
 import {
   AlertTriangle,
-  Clock,
   Calendar,
   Send,
-  BellRing,
   ChevronRight,
   CheckCircle2,
+  Clock,
 } from 'lucide-react';
 import { ConsentForm, Submission, Student } from '../types';
 import { getDeadlineStatus, formatThaiDateTime } from '../utils/dateUtils';
@@ -62,7 +61,7 @@ export const DeadlineBanner: React.FC<DeadlineBannerProps> = ({
       setNoticeError(null);
 
       const deadlineDate = new Date(form.deadline);
-      const startDate = new Date(deadlineDate.getTime() - 60 * 60 * 1000); // 1 hr duration
+      const startDate = new Date(deadlineDate.getTime() - 60 * 60 * 1000);
 
       const result = await createCalendarReminderEvent({
         title: `ครบกำหนดส่ง: ${form.title}`,
@@ -86,44 +85,48 @@ export const DeadlineBanner: React.FC<DeadlineBannerProps> = ({
   };
 
   return (
-    <div className="mb-6 rounded-2xl border border-rose-200 bg-linear-to-r from-rose-50 via-amber-50 to-orange-50 p-4 sm:p-5 shadow-xs transition">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        {/* Left: Alert Icon & Text */}
-        <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-rose-500/20">
-            <BellRing className="w-5 h-5 animate-bounce" />
+    <div className="mb-6 rounded-xl border border-[var(--banner-warn-border)] bg-[var(--banner-warn-bg)] p-4 sm:px-5 sm:py-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        {/* Left: Crisp Alert Indicator & Unboxed Metadata */}
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-amber-100 dark:bg-amber-900/40 border border-amber-200 dark:border-amber-700/50 text-amber-800 dark:text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+            <AlertTriangle className="w-4 h-4" strokeWidth={1.75} />
           </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-600 text-white shadow-xs">
-                <AlertTriangle className="w-3 h-3" />
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+              <span className="font-semibold text-rose-700 dark:text-rose-300 inline-flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5" strokeWidth={1.75} />
                 {deadlineInfo.label}
               </span>
-              <span className="text-xs font-semibold text-rose-800 bg-rose-100/80 px-2 py-0.5 rounded-md">
+              <span className="text-[var(--text-tertiary)]" aria-hidden="true">·</span>
+              <span className="font-medium text-amber-900 dark:text-amber-200">
                 {deadlineInfo.timeRemainingText}
               </span>
-              <span className="text-xs text-slate-500 hidden sm:inline">
-                (กำหนดส่ง: {formatThaiDateTime(primaryUrgent.deadline)})
+              <span className="text-[var(--text-tertiary)]" aria-hidden="true">·</span>
+              <span className="text-[var(--text-secondary)]">
+                กำหนดส่ง {formatThaiDateTime(primaryUrgent.deadline)}
               </span>
             </div>
 
-            <h3 className="text-sm sm:text-base font-semibold text-slate-900 mt-1">
+            <h3 className="text-sm sm:text-base font-semibold text-[var(--text-primary)] leading-snug">
               {primaryUrgent.title}
             </h3>
-            <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-600">
-              <span>
-                กลุ่มเป้าหมาย: <span className="font-medium text-slate-800">{primaryUrgent.targetClass}</span>
+
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--text-secondary)] tabular-nums">
+              <span className="font-mono text-[var(--text-primary)] font-medium">
+                {primaryUrgent.code}
               </span>
-              <span>•</span>
-              <span>รหัส: {primaryUrgent.code}</span>
-              {submittedCount !== null && (
+              <span aria-hidden="true">·</span>
+              <span>{primaryUrgent.targetClass}</span>
+              {isTeacher && submittedCount !== null && (
                 <>
-                  <span>•</span>
-                  <span className="inline-flex items-center gap-1 font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded">
-                    ✓ ส่งแล้ว {submittedCount} คน ({submissionRate}%)
+                  <span aria-hidden="true">·</span>
+                  <span className="font-medium text-emerald-700 dark:text-emerald-300">
+                    ส่งแล้ว {submittedCount} คน ({submissionRate}%)
                   </span>
-                  <span className="inline-flex items-center gap-1 font-bold text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded">
-                    ⏳ ยังไม่ส่ง {pendingCount} คน
+                  <span aria-hidden="true">·</span>
+                  <span className="font-medium text-amber-800 dark:text-amber-300">
+                    ยังไม่ส่ง {pendingCount} คน
                   </span>
                 </>
               )}
@@ -131,28 +134,28 @@ export const DeadlineBanner: React.FC<DeadlineBannerProps> = ({
           </div>
         </div>
 
-        {/* Right: Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2 self-end md:self-center shrink-0">
-          {/* Add to Google Calendar reminder */}
+        {/* Right: Clean Single-Line Action Controls */}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             id={`banner-add-calendar-${primaryUrgent.id}`}
+            type="button"
             onClick={() => handleAddToCalendar(primaryUrgent)}
             disabled={calendarAddingId === primaryUrgent.id || calendarSuccessId === primaryUrgent.id}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition shadow-xs ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer ${
               calendarSuccessId === primaryUrgent.id
-                ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
-                : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200'
+                : 'bg-[var(--bg-surface)] border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
             }`}
             title="ตั้งแจ้งเตือนลงใน Google Calendar ของคุณ"
           >
             {calendarSuccessId === primaryUrgent.id ? (
               <>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" strokeWidth={1.75} />
                 <span>บันทึกลงปฏิทินแล้ว</span>
               </>
             ) : (
               <>
-                <Calendar className="w-3.5 h-3.5 text-blue-600" />
+                <Calendar className="w-3.5 h-3.5 text-[var(--accent-ink)]" strokeWidth={1.75} />
                 <span>
                   {calendarAddingId === primaryUrgent.id
                     ? 'กำลังบันทึก...'
@@ -165,27 +168,29 @@ export const DeadlineBanner: React.FC<DeadlineBannerProps> = ({
           {isTeacher && onOpenReminderModal && (
             <button
               id={`banner-send-reminders-${primaryUrgent.id}`}
+              type="button"
               onClick={() => onOpenReminderModal(primaryUrgent)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-rose-700 text-white hover:bg-rose-800 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Send className="w-3.5 h-3.5" />
+              <Send className="w-3.5 h-3.5" strokeWidth={1.75} />
               <span>ส่งแจ้งเตือนผ่าน Gmail</span>
             </button>
           )}
 
           <button
             id={`banner-open-form-${primaryUrgent.id}`}
+            type="button"
             onClick={() => onSelectForm(primaryUrgent.id)}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium bg-blue-900 text-white hover:bg-blue-800 transition shadow-xs"
+            className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg text-xs font-medium bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-hover)] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>{isTeacher ? 'ดูรายงาน' : 'เปิดเซ็นใบตอบรับ'}</span>
-            <ChevronRight className="w-3.5 h-3.5" />
+            <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} />
           </button>
         </div>
       </div>
 
       {noticeError && (
-        <div className="mt-2 text-xs text-rose-700 bg-white/80 p-2 rounded-lg border border-rose-200">
+        <div className="mt-3 text-xs text-rose-800 dark:text-rose-200 bg-rose-50 dark:bg-rose-950/50 px-3 py-2 rounded-lg border border-rose-200 dark:border-rose-800/60">
           {noticeError}
         </div>
       )}

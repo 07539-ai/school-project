@@ -3,34 +3,27 @@ import {
   Users,
   CheckCircle2,
   Clock,
-  AlertTriangle,
   Send,
   Plus,
   Search,
   Download,
   Eye,
-  Calendar,
-  Filter,
   FileCheck,
-  Building,
   MailCheck,
   X,
   ArrowRight,
   AlertCircle,
   Phone,
   Mail,
-  UserCheck,
-  UserX,
   Layers,
-  Sparkles,
   KeyRound,
   Lock,
   ShieldCheck,
   LogOut,
+  XCircle,
 } from 'lucide-react';
 import { ConsentForm, Student, Submission, ReminderLog } from '../types';
 import { getDeadlineStatus, formatThaiDateTime } from '../utils/dateUtils';
-import { createCalendarReminderEvent } from '../services/googleAuth';
 import { AdminAccessRole } from '../utils/pinAuth';
 
 type TabType = 'submitted' | 'pending' | 'all' | 'logs';
@@ -71,17 +64,14 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   const activeForm = forms.find((f) => f.id === selectedFormId) || forms[0];
 
   // Calculate metrics
-  const totalFormsCount = forms.length;
   const formSubmissions = submissions.filter((s) => s.formId === activeForm?.id);
   const totalSubmissions = formSubmissions.length;
   const totalExpected = activeForm?.totalExpectedStudents || students.length || 20;
 
-  // Set of names who submitted
   const submittedStudentNames = new Set(
     formSubmissions.map((s) => s.studentName.trim().toLowerCase())
   );
 
-  // Pending students (have not submitted)
   const pendingStudents = students.filter(
     (std) => !submittedStudentNames.has(std.name.trim().toLowerCase())
   );
@@ -92,7 +82,6 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   const agreeCount = formSubmissions.filter((s) => s.decision === 'agree').length;
   const disagreeCount = formSubmissions.filter((s) => s.decision === 'disagree').length;
 
-  // Filtered submissions (Submitted tab)
   const filteredSubmissions = formSubmissions.filter((s) => {
     const matchesSearch =
       s.studentName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -106,7 +95,6 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     return matchesSearch && matchesDecision;
   });
 
-  // Filtered pending students (Pending tab)
   const filteredPendingStudents = pendingStudents.filter((std) => {
     return (
       std.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -117,7 +105,6 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     );
   });
 
-  // Filtered all students (All tab)
   const filteredAllStudents = students.filter((std) => {
     return (
       std.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -128,7 +115,6 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
   const deadlineInfo = activeForm ? getDeadlineStatus(activeForm.deadline) : null;
 
-  // Export CSV
   const handleExportCsv = () => {
     if (!activeForm) return;
 
@@ -198,90 +184,82 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* TOP PROMINENT FORM SELECTOR (เด่นที่สุด อยู่บนสุด - พื้นหลังสีน้ำเงินเข้ม) */}
-      <div className="bg-[#0B1E3F] rounded-3xl p-4 sm:p-6 text-white shadow-2xl border-2 border-blue-800 space-y-4">
-        {/* Header of the Prominent Selector */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-blue-800/80">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-blue-900/80 border border-blue-700 flex items-center justify-center shrink-0 shadow-inner">
-              <Layers className="w-5 h-5 text-amber-300" />
+      {/* Top Prominent Form Selector (Deep Academic Navy) */}
+      <section className="bg-[#16325B] rounded-xl p-4 sm:p-6 text-white border border-[#23477B] space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-white/15">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-lg bg-[#0F2442] border border-white/15 flex items-center justify-center shrink-0 mt-0.5">
+              <Layers className="w-5 h-5 text-[#B5CBE8]" strokeWidth={1.75} />
             </div>
             <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-black uppercase tracking-wider text-amber-300 bg-amber-400/20 px-2.5 py-0.5 rounded-full border border-amber-300/30">
-                  📑 เลือกแบบตอบรับกิจกรรมที่ต้องการดู
-                </span>
-                <span className="text-xs text-blue-200">
-                  (มีทั้งหมด {forms.length} ฉบับ • สลับดูข้อมูลได้ทันที)
-                </span>
+              <div className="flex items-center gap-2 flex-wrap text-xs text-[#C5D4E8]">
+                <span>เลือกแบบตอบรับกิจกรรม</span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">{forms.length} ฉบับ</span>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono text-white font-medium">{activeForm?.code}</span>
               </div>
-              <h1 className="text-base sm:text-lg font-bold text-white mt-1">
-                คลิกเลือกแบบตอบรับที่ต้องการติดตามด้านล่างนี้
+              <h1 className="text-base sm:text-lg font-semibold text-white mt-0.5">
+                คลิกเลือกแบบตอบรับที่ต้องการติดตาม
               </h1>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Access Role Status & Admin-Only PIN Change */}
             {adminRole === 'admin' ? (
               <>
-                <div className="flex items-center gap-1.5 bg-emerald-500/20 text-emerald-200 px-3 py-1.5 rounded-xl border border-emerald-400/40 text-xs font-bold">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
-                  <span>สิทธิ์: Admin</span>
-                </div>
+                <span className="inline-flex items-center gap-1.5 text-emerald-200 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-xs font-medium">
+                  <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  <span>สิทธิ์ Admin</span>
+                </span>
                 <button
                   id="btn-open-pin-settings"
                   type="button"
                   onClick={onOpenPinSettings}
-                  className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-blue-800/90 hover:bg-blue-700 text-amber-300 border border-blue-600 transition shadow-sm cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-[#0F2442] hover:bg-[#1D3E6F] text-white border border-white/20 whitespace-nowrap cursor-pointer"
                   title="ตั้งค่าและเปลี่ยนรหัสผ่าน 6 หลัก (เฉพาะ Admin)"
                 >
-                  <KeyRound className="w-3.5 h-3.5" />
+                  <KeyRound className="w-3.5 h-3.5 text-[#FBBF24]" strokeWidth={1.75} />
                   <span>เปลี่ยนรหัสผ่าน (PIN)</span>
                 </button>
               </>
             ) : (
               <>
-                <div className="flex items-center gap-1.5 bg-blue-900/80 text-blue-100 px-3 py-1.5 rounded-xl border border-blue-700 text-xs font-bold">
-                  <Lock className="w-3.5 h-3.5 text-amber-300" />
-                  <span>สิทธิ์: ครู (เปลี่ยนรหัสไม่ได้)</span>
-                </div>
+                <span className="inline-flex items-center gap-1.5 text-[#C5D4E8] px-2.5 py-1.5 rounded-lg bg-[#0F2442] border border-white/15 text-xs font-medium">
+                  <Lock className="w-3.5 h-3.5 text-[#FBBF24]" strokeWidth={1.75} />
+                  <span>สิทธิ์ครู</span>
+                </span>
                 <button
                   id="btn-elevate-admin"
                   type="button"
                   onClick={onElevateToAdmin}
-                  className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-900/90 hover:bg-blue-800 text-blue-100 border border-blue-700 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-[#0F2442] hover:bg-[#1D3E6F] text-white border border-white/20 whitespace-nowrap cursor-pointer"
                   title="เข้าสู่สิทธิ์ Admin ด้วยรหัส 6 หลักเพื่อเปลี่ยนรหัสผ่าน"
                 >
-                  <KeyRound className="w-3.5 h-3.5 text-amber-300" />
+                  <KeyRound className="w-3.5 h-3.5 text-[#FBBF24]" strokeWidth={1.75} />
                   <span>เข้าสิทธิ์ Admin</span>
                 </button>
               </>
             )}
 
-            <div className="flex items-center gap-2 bg-blue-900/70 px-3 py-1.5 rounded-xl border border-blue-700">
-              <span className="text-xs text-blue-200">กำลังตรวจเช็ก:</span>
-              <span className="font-mono text-xs font-black text-amber-300">
-                {activeForm?.code}
-              </span>
-            </div>
-
             {activeForm && (
               <button
+                type="button"
                 onClick={() => onOpenReminderModal(activeForm)}
-                className="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-rose-700 hover:bg-rose-800 text-white whitespace-nowrap cursor-pointer"
                 title="ส่งอีเมลแจ้งเตือนผู้ปกครองที่ยังไม่ส่งผ่าน Gmail"
               >
-                <Send className="w-3.5 h-3.5" />
+                <Send className="w-3.5 h-3.5" strokeWidth={1.75} />
                 <span>ส่งแจ้งเตือน Gmail</span>
               </button>
             )}
 
             <button
+              type="button"
               onClick={onOpenCreateModal}
-              className="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-blue-950 transition shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--accent-ink)] whitespace-nowrap cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5 text-blue-950" />
+              <Plus className="w-3.5 h-3.5" strokeWidth={1.75} />
               <span>สร้างใบตอบรับใหม่</span>
             </button>
 
@@ -289,41 +267,39 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
               id="btn-exit-admin-mode"
               type="button"
               onClick={onExitAdminMode}
-              className="flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-transparent hover:bg-white/10 text-[#E5EDF7] border border-white/20 whitespace-nowrap cursor-pointer"
               title="ออกจากโหมด Admin / ครู (ล็อกหน้าจอ)"
             >
-              <LogOut className="w-3.5 h-3.5" />
+              <LogOut className="w-3.5 h-3.5" strokeWidth={1.75} />
               <span className="hidden sm:inline">ล็อกออก</span>
             </button>
           </div>
         </div>
 
-        {/* Quick Dropdown for Mobile (Single-Tap Switch) */}
-        <div className="sm:hidden">
-          <label className="text-[11px] font-bold text-amber-300 mb-1.5 flex items-center gap-1">
-            <span>⚡ สลับแบบตอบรับด่วน (สำหรับมือถือ):</span>
+        {/* Quick Dropdown for Mobile */}
+        <div className="sm:hidden space-y-1.5">
+          <label className="text-xs font-medium text-[#C5D4E8] block">
+            สลับแบบตอบรับ (มือถือ)
           </label>
-          <div className="relative">
-            <select
-              value={activeForm?.id}
-              onChange={(e) => setSelectedFormId(e.target.value)}
-              className="w-full bg-slate-900/90 text-white text-xs font-bold p-3 rounded-xl border-2 border-amber-400/70 focus:outline-hidden focus:ring-2 focus:ring-amber-400 shadow-inner"
-            >
-              {forms.map((f) => {
-                const count = submissions.filter((s) => s.formId === f.id).length;
-                const total = f.totalExpectedStudents || students.length || 20;
-                const pending = Math.max(0, total - count);
-                return (
-                  <option key={f.id} value={f.id}>
-                    {f.code}: {f.title} (ส่งแล้ว {count}/{total} • ยังไม่ส่ง {pending})
-                  </option>
-                );
-              })}
-            </select>
-          </div>
+          <select
+            value={activeForm?.id}
+            onChange={(e) => setSelectedFormId(e.target.value)}
+            className="w-full bg-[#0F2442] text-white text-base sm:text-sm font-medium p-3 rounded-lg border border-white/25 focus:border-white"
+          >
+            {forms.map((f) => {
+              const count = submissions.filter((s) => s.formId === f.id).length;
+              const total = f.totalExpectedStudents || students.length || 20;
+              const pending = Math.max(0, total - count);
+              return (
+                <option key={f.id} value={f.id} className="bg-[#0F2442] text-white">
+                  {f.code}: {f.title} (ส่งแล้ว {count}/{total} · ยังไม่ส่ง {pending})
+                </option>
+              );
+            })}
+          </select>
         </div>
 
-        {/* Prominent Form Cards Grid */}
+        {/* Form Selector Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {forms.map((f) => {
             const st = getDeadlineStatus(f.deadline);
@@ -339,74 +315,96 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 type="button"
                 id={`btn-select-form-${f.id}`}
                 onClick={() => setSelectedFormId(f.id)}
-                className={`relative text-left p-4 rounded-2xl transition-all duration-200 flex flex-col justify-between cursor-pointer ${
+                className={`text-left p-4 rounded-lg border flex flex-col justify-between cursor-pointer ${
                   isSelected
-                    ? 'bg-white text-slate-900 shadow-2xl ring-4 ring-amber-400 scale-[1.02] border-2 border-amber-400'
-                    : 'bg-blue-900/50 hover:bg-blue-900/80 text-white border border-blue-700/60 hover:border-blue-500 backdrop-blur-xs'
+                    ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-white ring-2 ring-[#F59E0B]'
+                    : 'bg-[#1D3E6F] hover:bg-[#234880] text-white border-[#2E548C]'
                 }`}
               >
-                {/* Active Indicator Top Tag */}
-                {isSelected ? (
-                  <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase text-blue-950 bg-amber-400 px-2.5 py-0.5 rounded-full shadow-xs">
-                      <Sparkles className="w-3.5 h-3.5 text-blue-900" />
-                      กำลังเลือกดูฉบับนี้ (Active)
-                    </span>
-                    <span className="font-mono text-xs font-bold text-blue-900 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span
+                      className={`font-mono font-medium ${
+                        isSelected ? 'text-[var(--accent-ink)]' : 'text-[#B5CBE8]'
+                      }`}
+                    >
                       {f.code}
                     </span>
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
-                    <span className="font-mono text-xs font-bold text-blue-200">
-                      {f.code}
+                    <span
+                      className={`font-medium ${
+                        isSelected
+                          ? 'text-[var(--accent-ink)]'
+                          : 'text-[#C5D4E8] inline-flex items-center gap-1'
+                      }`}
+                    >
+                      {isSelected ? 'กำลังเลือกดู' : (
+                        <>
+                          <span>เลือกดู</span>
+                          <ArrowRight className="w-3 h-3" strokeWidth={1.75} />
+                        </>
+                      )}
                     </span>
-                    <span className="text-[10px] font-semibold text-white/80 hover:text-white flex items-center gap-0.5">
-                      คลิกเพื่อเลือกดู <ArrowRight className="w-3 h-3" />
-                    </span>
                   </div>
-                )}
 
-                <div className="space-y-1">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className={`text-[10px] font-bold px-2 py-0.2 rounded-full border ${st.badgeClass}`}>
-                      {st.label}
-                    </span>
-                    <span className={`text-[11px] truncate ${isSelected ? 'text-slate-500 font-medium' : 'text-blue-200'}`}>
-                      ชั้น {f.targetClass}
-                    </span>
-                  </div>
-                  <h3 className={`text-xs sm:text-sm font-bold line-clamp-2 leading-snug ${isSelected ? 'text-slate-900' : 'text-white'}`}>
+                  <h3
+                    className={`text-sm font-semibold line-clamp-2 leading-[1.5] ${
+                      isSelected ? 'text-[var(--text-primary)]' : 'text-white'
+                    }`}
+                  >
                     {f.title}
                   </h3>
+
+                  <div
+                    className={`flex items-center gap-1.5 text-xs ${
+                      isSelected ? 'text-[var(--text-secondary)]' : 'text-[#C5D4E8]'
+                    }`}
+                  >
+                    <span className={
+                      isSelected
+                        ? st.status === 'urgent'
+                          ? 'text-rose-700 dark:text-rose-300 font-medium'
+                          : st.status === 'approaching'
+                          ? 'text-amber-800 dark:text-amber-300 font-medium'
+                          : 'text-emerald-700 dark:text-emerald-300 font-medium'
+                        : st.status === 'urgent'
+                        ? 'text-rose-200 font-medium'
+                        : st.status === 'approaching'
+                        ? 'text-amber-200 font-medium'
+                        : 'text-emerald-200 font-medium'
+                    }>
+                      {st.label}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="truncate">{f.targetClass}</span>
+                  </div>
                 </div>
 
-                {/* Counter Badges and Progress */}
-                <div className={`mt-3 pt-2.5 border-t ${isSelected ? 'border-slate-100' : 'border-white/10'}`}>
-                  <div className="flex items-center justify-between gap-1.5 mb-1.5">
-                    <span className={`inline-flex items-center gap-1 text-[11px] font-black px-2 py-0.5 rounded-md ${
-                      isSelected
-                        ? 'bg-emerald-100 text-emerald-900'
-                        : 'bg-emerald-500/30 text-emerald-300 border border-emerald-500/30'
-                    }`}>
-                      ✓ ส่งแล้ว {count}
-                    </span>
-                    <span className={`inline-flex items-center gap-1 text-[11px] font-black px-2 py-0.5 rounded-md ${
-                      isSelected
-                        ? 'bg-amber-100 text-amber-950'
-                        : 'bg-amber-500/30 text-amber-300 border border-amber-500/30'
-                    }`}>
-                      ⏳ ค้าง {pending}
-                    </span>
-                    <span className={`text-[11px] font-mono font-bold ${isSelected ? 'text-blue-900' : 'text-amber-300'}`}>
+                {/* Counts & Progress Bar */}
+                <div
+                  className={`mt-3 pt-2.5 border-t space-y-2 ${
+                    isSelected ? 'border-[var(--border-default)]' : 'border-white/15'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
+                    <div className="flex items-center gap-2">
+                      <span className={`font-semibold ${isSelected ? 'text-emerald-700 dark:text-emerald-300' : 'text-emerald-200'}`}>
+                        ส่งแล้ว {count}
+                      </span>
+                      <span className={isSelected ? 'text-[var(--text-tertiary)]' : 'text-white/40'} aria-hidden="true">
+                        ·
+                      </span>
+                      <span className={`font-semibold ${isSelected ? 'text-amber-800 dark:text-amber-300' : 'text-amber-200'}`}>
+                        ค้าง {pending}
+                      </span>
+                    </div>
+                    <span className={`font-mono font-semibold ${isSelected ? 'text-[var(--accent-ink)]' : 'text-white'}`}>
                       {rate}%
                     </span>
                   </div>
 
-                  {/* Progress Mini Bar */}
-                  <div className={`w-full h-2 rounded-full overflow-hidden ${isSelected ? 'bg-slate-100' : 'bg-black/40'}`}>
+                  <div className={`w-full h-1.5 rounded-full overflow-hidden ${isSelected ? 'bg-[var(--bg-subtle)]' : 'bg-[#0F2442]'}`}>
                     <div
-                      className="h-full bg-emerald-500 rounded-full transition-all duration-300"
+                      className="h-full bg-emerald-500 rounded-full"
                       style={{ width: `${rate}%` }}
                     />
                   </div>
@@ -415,128 +413,112 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
             );
           })}
         </div>
-      </div>
+      </section>
 
-      {/* Primary Submission Clarity Section: ส่งแล้ว VS ยังไม่ได้ส่ง */}
-      <div className="bg-white rounded-3xl border-2 border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-          <div className="flex items-center gap-3.5">
-            <div className="p-3 rounded-2xl bg-blue-900 text-white shadow-md shadow-blue-900/10 shrink-0">
-              <Users className="w-6 h-6 text-blue-100" />
+      {/* Primary Submission Clarity Section */}
+      <section className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-default)] p-5 sm:p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-[var(--border-default)]">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+              <span className="font-mono font-semibold text-[var(--accent-ink)]">
+                {activeForm?.code}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>{activeForm?.targetClass}</span>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">เป้าหมาย {totalExpected} คน</span>
             </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-mono text-xs font-bold text-blue-900 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-200">
-                  {activeForm?.code}
-                </span>
-                <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                  {activeForm?.title}
-                </h2>
-              </div>
-              <p className="text-xs text-slate-500 mt-1">
-                สรุปยอดการส่งแบบตอบรับระดับชั้น <strong className="text-slate-700">{activeForm?.targetClass}</strong> • เป้าหมายทั้งหมด {totalExpected} คน
-              </p>
-            </div>
+            <h2 className="text-lg sm:text-xl font-semibold text-[var(--text-primary)]">
+              {activeForm?.title}
+            </h2>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-center">
-            <span className="text-xs text-slate-500 font-medium">ความคืบหน้ารวม:</span>
-            <span className="text-2xl font-black text-blue-900 font-mono tracking-tight">
+          <div className="flex sm:flex-col items-baseline sm:items-end justify-between gap-1 shrink-0">
+            <span className="text-xs text-[var(--text-secondary)]">ความคืบหน้ารวม</span>
+            <span className="text-2xl sm:text-3xl font-bold text-[var(--accent-ink)] font-mono tabular-nums tracking-tight">
               {submissionRate}%
             </span>
           </div>
         </div>
 
-        {/* The 2 High-Clarity Visual Cards: ส่งแล้ว vs ยังไม่ได้ส่ง */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-          {/* 1. ส่งใบตอบรับแล้ว (Emerald Theme) */}
+        {/* Two High-Clarity Interactive Status Panels */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Submitted Panel */}
           <div
             id="card-status-submitted"
             onClick={() => setActiveTab('submitted')}
-            className={`relative overflow-hidden rounded-2xl border-2 p-5 sm:p-6 transition-all cursor-pointer ${
+            className={`rounded-lg border p-5 cursor-pointer ${
               activeTab === 'submitted'
-                ? 'border-emerald-600 bg-emerald-50/80 shadow-md ring-2 ring-emerald-500/20'
-                : 'border-emerald-300 bg-emerald-50/30 hover:bg-emerald-50/60 hover:border-emerald-500'
+                ? 'border-emerald-600 dark:border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/30'
+                : 'border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-emerald-400 dark:hover:border-emerald-600'
             }`}
           >
-            <div className="flex items-start justify-between gap-2">
-              <div className="space-y-1">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-xs">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>ส่งใบตอบรับแล้ว (Submitted)</span>
-                </span>
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-5xl sm:text-6xl font-black text-emerald-700 font-mono tracking-tight">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-300" strokeWidth={1.75} />
+                  <span>ส่งใบตอบรับแล้ว</span>
+                </div>
+                <div className="mt-2.5 flex items-baseline gap-2 tabular-nums">
+                  <span className="text-4xl sm:text-5xl font-bold text-emerald-800 dark:text-emerald-300 font-mono tracking-tight">
                     {totalSubmissions}
                   </span>
-                  <span className="text-lg font-bold text-emerald-900">คน</span>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-200 text-emerald-800 ml-1">
-                    {submissionRate}%
+                  <span className="text-sm font-medium text-[var(--text-secondary)]">
+                    / {totalExpected} คน ({submissionRate}%)
                   </span>
                 </div>
-                <p className="text-xs text-emerald-800 font-medium pt-1">
-                  จากนักเรียนทั้งหมด {totalExpected} คน
-                </p>
               </div>
 
-              <div className="space-y-2 text-right shrink-0">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-xs font-semibold text-emerald-900 shadow-2xs">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span>ยินยอม: <strong className="font-bold text-emerald-800">{agreeCount}</strong> คน</span>
+              <div className="text-right space-y-1 text-xs tabular-nums shrink-0">
+                <div className="text-emerald-800 dark:text-emerald-300 font-medium">
+                  ยินยอม <strong className="font-mono">{agreeCount}</strong> คน
                 </div>
-                <div className="block">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-rose-200 text-xs font-semibold text-rose-800 shadow-2xs">
-                    <span className="w-2 h-2 rounded-full bg-rose-500" />
-                    <span>ไม่ยินยอม: <strong className="font-bold text-rose-700">{disagreeCount}</strong> คน</span>
-                  </div>
+                <div className="text-rose-700 dark:text-rose-300 font-medium">
+                  ไม่ยินยอม <strong className="font-mono">{disagreeCount}</strong> คน
                 </div>
               </div>
             </div>
 
-            <div className="mt-5 pt-3 border-t border-emerald-200/70 flex items-center justify-between text-xs text-emerald-900">
-              <span className="font-medium">
+            <div className="mt-4 pt-3 border-t border-emerald-200/70 dark:border-emerald-800/50 flex items-center justify-between text-xs">
+              <span className="text-[var(--text-secondary)]">
                 {totalSubmissions > 0
-                  ? `ยินยอม ${Math.round((agreeCount / totalSubmissions) * 100)}% ของคนที่ส่งแล้ว`
+                  ? `ยินยอม ${Math.round((agreeCount / totalSubmissions) * 100)}% ของผู้ที่ส่งแล้ว`
                   : 'ยังไม่มีผู้ส่ง'}
               </span>
-              <span className="font-bold inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-950">
-                <span>คลิกดูรายชื่อคนส่งแล้ว ({totalSubmissions})</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+              <span className="font-semibold text-emerald-800 dark:text-emerald-300 inline-flex items-center gap-1">
+                <span>ดูรายชื่อ ({totalSubmissions})</span>
+                <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
               </span>
             </div>
           </div>
 
-          {/* 2. ยังไม่ได้ส่ง / ค้างส่ง (Amber/Orange Theme) */}
+          {/* Pending Panel */}
           <div
             id="card-status-pending"
             onClick={() => setActiveTab('pending')}
-            className={`relative overflow-hidden rounded-2xl border-2 p-5 sm:p-6 transition-all cursor-pointer ${
+            className={`rounded-lg border p-5 cursor-pointer ${
               activeTab === 'pending'
-                ? 'border-amber-600 bg-amber-50/90 shadow-md ring-2 ring-amber-500/20'
-                : 'border-amber-300 bg-amber-50/30 hover:bg-amber-50/60 hover:border-amber-500'
+                ? 'border-amber-600 dark:border-amber-500 bg-amber-50/40 dark:bg-amber-950/30'
+                : 'border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-amber-400 dark:hover:border-amber-600'
             }`}
           >
-            <div className="flex items-start justify-between gap-2">
-              <div className="space-y-1">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-600 text-white shadow-xs">
-                  <Clock className="w-4 h-4" />
-                  <span>ยังไม่ได้ส่ง (Pending)</span>
-                </span>
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-5xl sm:text-6xl font-black text-amber-600 font-mono tracking-tight">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-900 dark:text-amber-300">
+                  <Clock className="w-4 h-4 text-amber-700 dark:text-amber-300" strokeWidth={1.75} />
+                  <span>ยังไม่ได้ส่ง</span>
+                </div>
+                <div className="mt-2.5 flex items-baseline gap-2 tabular-nums">
+                  <span className="text-4xl sm:text-5xl font-bold text-amber-800 dark:text-amber-300 font-mono tracking-tight">
                     {pendingCount}
                   </span>
-                  <span className="text-lg font-bold text-amber-900">คน</span>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-200 text-amber-900 ml-1">
-                    {pendingRate}%
+                  <span className="text-sm font-medium text-[var(--text-secondary)]">
+                    คน ({pendingRate}%)
                   </span>
                 </div>
-                <p className="text-xs text-amber-800 font-medium pt-1">
-                  ต้องการการติดตามอีก {pendingCount} คน
-                </p>
               </div>
 
-              <div className="space-y-2 text-right shrink-0">
+              <div className="text-right space-y-1.5 shrink-0">
                 {pendingCount > 0 && activeForm && (
                   <button
                     type="button"
@@ -544,162 +526,143 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       e.stopPropagation();
                       onOpenReminderModal(activeForm);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-700 hover:bg-rose-800 text-white cursor-pointer"
                     title="ส่งอีเมลแจ้งเตือนผู้ปกครองที่ยังไม่ส่งทุกคนผ่าน Gmail"
                   >
-                    <Send className="w-3.5 h-3.5" />
-                    <span>เตือน Gmail ({pendingCount} คน)</span>
+                    <Send className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    <span>เตือน Gmail ({pendingCount})</span>
                   </button>
                 )}
-                <div className="text-[11px] text-amber-800 font-medium">
-                  กำหนดส่ง: {deadlineInfo?.timeRemainingText}
+                <div className="text-xs text-[var(--text-secondary)]">
+                  {deadlineInfo?.timeRemainingText}
                 </div>
               </div>
             </div>
 
-            <div className="mt-5 pt-3 border-t border-amber-200/70 flex items-center justify-between text-xs text-amber-950">
-              <span className="font-medium">
-                {pendingCount === 0 ? '✓ ส่งครบตามเป้าหมายแล้ว!' : `รอส่งอีก ${pendingCount} คน`}
+            <div className="mt-4 pt-3 border-t border-amber-200/70 dark:border-amber-800/50 flex items-center justify-between text-xs">
+              <span className="text-[var(--text-secondary)]">
+                {pendingCount === 0 ? 'ส่งครบตามเป้าหมายแล้ว' : `รอติดตามอีก ${pendingCount} คน`}
               </span>
-              <span className="font-bold inline-flex items-center gap-1 text-amber-800 hover:text-amber-950">
-                <span>คลิกดูรายชื่อคนที่ยังไม่ส่ง ({pendingCount})</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+              <span className="font-semibold text-amber-900 dark:text-amber-300 inline-flex items-center gap-1">
+                <span>ดูรายชื่อค้างส่ง ({pendingCount})</span>
+                <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
               </span>
             </div>
           </div>
         </div>
 
-        {/* High-Contrast Segmented Progress Bar */}
-        <div className="pt-2">
-          <div className="flex flex-wrap items-center justify-between text-xs font-semibold mb-2 gap-2">
+        {/* Segmented Progress Bar */}
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between text-xs gap-2 tabular-nums">
             <div className="flex items-center gap-4">
-              <span className="flex items-center gap-1.5 text-emerald-800 font-bold">
-                <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block" />
-                ส่งแล้ว: {totalSubmissions} คน ({submissionRate}%)
+              <span className="font-medium text-emerald-800 dark:text-emerald-300">
+                ส่งแล้ว {totalSubmissions} คน ({submissionRate}%)
               </span>
-              <span className="flex items-center gap-1.5 text-amber-800 font-bold">
-                <span className="w-3 h-3 rounded-full bg-amber-500 inline-block" />
-                ยังไม่ได้ส่ง: {pendingCount} คน ({pendingRate}%)
+              <span className="text-[var(--text-tertiary)]" aria-hidden="true">·</span>
+              <span className="font-medium text-amber-900 dark:text-amber-300">
+                ยังไม่ได้ส่ง {pendingCount} คน ({pendingRate}%)
               </span>
             </div>
-            <span className="text-slate-500 font-medium">
-              เป้าหมายทั้งหมด: <strong className="text-slate-800">{totalExpected} คน</strong>
+            <span className="text-[var(--text-secondary)]">
+              เป้าหมายทั้งหมด <strong className="text-[var(--text-primary)]">{totalExpected} คน</strong>
             </span>
           </div>
 
-          <div className="w-full bg-slate-100 rounded-full h-4 overflow-hidden flex shadow-inner border border-slate-200 p-0.5">
+          <div className="w-full bg-[var(--bg-subtle)] rounded-full h-2.5 overflow-hidden flex border border-[var(--border-default)]">
             {totalSubmissions > 0 && (
               <div
-                className="bg-emerald-500 h-full rounded-l-full transition-all duration-500 flex items-center justify-center text-[10px] text-white font-bold tracking-wider"
+                className="bg-emerald-600 h-full"
                 style={{ width: `${submissionRate}%` }}
                 title={`ส่งแล้ว: ${totalSubmissions} คน (${submissionRate}%)`}
-              >
-                {submissionRate >= 12 ? `${submissionRate}%` : ''}
-              </div>
+              />
             )}
             {pendingCount > 0 && (
               <div
-                className="bg-amber-400 h-full rounded-r-full transition-all duration-500 flex items-center justify-center text-[10px] text-amber-950 font-bold tracking-wider"
+                className="bg-amber-400 h-full"
                 style={{ width: `${pendingRate}%` }}
                 title={`ยังไม่ได้ส่ง: ${pendingCount} คน (${pendingRate}%)`}
-              >
-                {pendingRate >= 12 ? `${pendingRate}%` : ''}
-              </div>
+              />
             )}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* 4 Supporting Metrics Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">จำนวนเป้าหมาย</span>
-            <div className="p-2 rounded-lg bg-blue-50 text-blue-700">
-              <Users className="w-4 h-4" />
-            </div>
+      {/* 4 Supporting Metrics Unified Strip (Zero redundant nested cards) */}
+      <section className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[var(--border-default)] bg-[var(--bg-surface)] rounded-xl border border-[var(--border-default)] overflow-hidden">
+        <div className="p-4 sm:p-5">
+          <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+            <span>จำนวนเป้าหมาย</span>
+            <Users className="w-4 h-4 text-[var(--accent-ink)]" strokeWidth={1.75} />
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-2">
-            {totalExpected} <span className="text-xs text-slate-500 font-normal">คน</span>
+          <div className="text-2xl font-bold font-mono text-[var(--text-primary)] mt-2 tabular-nums">
+            {totalExpected} <span className="text-xs font-sans font-normal text-[var(--text-secondary)]">คน</span>
           </div>
-          <div className="text-xs text-slate-500 mt-1 truncate">
-            ระดับชั้น {activeForm?.targetClass}
+          <div className="text-xs text-[var(--text-tertiary)] mt-1 truncate">
+            {activeForm?.targetClass}
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">ยินยอม / เข้าร่วม</span>
-            <div className="p-2 rounded-lg bg-emerald-50 text-emerald-700">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
+        <div className="p-4 sm:p-5">
+          <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+            <span>ยินยอมเข้าร่วม</span>
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-300" strokeWidth={1.75} />
           </div>
-          <div className="text-2xl font-bold text-emerald-600 mt-2">
-            {agreeCount} <span className="text-xs text-slate-500 font-normal">คน</span>
+          <div className="text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-300 mt-2 tabular-nums">
+            {agreeCount} <span className="text-xs font-sans font-normal text-[var(--text-secondary)]">คน</span>
           </div>
-          <div className="text-xs text-slate-500 mt-1">
+          <div className="text-xs text-[var(--text-tertiary)] mt-1 tabular-nums">
             {totalSubmissions > 0
-              ? `${Math.round((agreeCount / totalSubmissions) * 100)}% ของคนที่ส่งแล้ว`
+              ? `${Math.round((agreeCount / totalSubmissions) * 100)}% ของผู้ส่งแล้ว`
               : 'ยังไม่มีข้อมูล'}
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">ไม่ยินยอม</span>
-            <div className="p-2 rounded-lg bg-rose-50 text-rose-700">
-              <AlertCircle className="w-4 h-4" />
-            </div>
+        <div className="p-4 sm:p-5">
+          <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+            <span>ไม่ยินยอม</span>
+            <XCircle className="w-4 h-4 text-rose-700 dark:text-rose-300" strokeWidth={1.75} />
           </div>
-          <div className="text-2xl font-bold text-rose-600 mt-2">
-            {disagreeCount} <span className="text-xs text-slate-500 font-normal">คน</span>
+          <div className="text-2xl font-bold font-mono text-rose-700 dark:text-rose-300 mt-2 tabular-nums">
+            {disagreeCount} <span className="text-xs font-sans font-normal text-[var(--text-secondary)]">คน</span>
           </div>
-          <div className="text-xs text-slate-500 mt-1">
+          <div className="text-xs text-[var(--text-tertiary)] mt-1 tabular-nums">
             {totalSubmissions > 0
-              ? `${Math.round((disagreeCount / totalSubmissions) * 100)}% ของคนที่ส่งแล้ว`
+              ? `${Math.round((disagreeCount / totalSubmissions) * 100)}% ของผู้ส่งแล้ว`
               : 'ยังไม่มีข้อมูล'}
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">กำหนดส่งแบบฟอร์มนี้</span>
-            <div className="p-2 rounded-lg bg-amber-50 text-amber-700">
-              <Clock className="w-4 h-4" />
-            </div>
+        <div className="p-4 sm:p-5">
+          <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+            <span>กำหนดส่ง</span>
+            <Clock className="w-4 h-4 text-amber-700 dark:text-amber-300" strokeWidth={1.75} />
           </div>
-          <div className="text-sm font-bold text-slate-900 mt-2 truncate">
+          <div className="text-sm font-semibold text-[var(--text-primary)] mt-2.5 truncate">
             {deadlineInfo?.timeRemainingText || '-'}
           </div>
-          <div className="mt-1">
-            <span
-              className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full border ${deadlineInfo?.badgeClass}`}
-            >
-              {deadlineInfo?.label}
-            </span>
+          <div className="text-xs font-medium text-amber-800 dark:text-amber-300 mt-1">
+            {deadlineInfo?.label}
           </div>
         </div>
-      </div>
-
+      </section>
 
       {/* Detailed Form View & Tab Tables */}
       {activeForm && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-bold text-blue-900 bg-blue-50 px-2.5 py-0.5 rounded">
+        <section className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-default)] p-5 sm:p-6 space-y-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border-default)]">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-xs">
+                <span className="font-mono font-semibold text-[var(--accent-ink)]">
                   {activeForm.code}
                 </span>
-                <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${deadlineInfo?.badgeClass}`}>
-                  {deadlineInfo?.label}
-                </span>
+                <span className="text-[var(--text-tertiary)]" aria-hidden="true">·</span>
+                <span className="font-medium text-amber-800 dark:text-amber-300">{deadlineInfo?.label}</span>
               </div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 mt-1">
+              <h3 className="text-base sm:text-lg font-semibold text-[var(--text-primary)]">
                 {activeForm.title}
               </h3>
-              <p className="text-xs text-slate-600 mt-0.5">
-                ระดับชั้น: <strong className="text-slate-800">{activeForm.targetClass}</strong> • วันจัดกิจกรรม: {formatThaiDateTime(activeForm.activityDate)} • กำหนดส่ง: {formatThaiDateTime(activeForm.deadline)}
+              <p className="text-xs text-[var(--text-secondary)] tabular-nums">
+                {activeForm.targetClass} · วันจัดกิจกรรม {formatThaiDateTime(activeForm.activityDate)} · กำหนดส่ง {formatThaiDateTime(activeForm.deadline)}
               </p>
             </div>
 
@@ -707,18 +670,18 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectFormForParent(activeForm.id)}
-                className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium text-blue-900 bg-blue-50 hover:bg-blue-100 transition"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--accent-ink)] bg-[var(--accent-soft)] hover:bg-[var(--accent-soft-hover)] border border-[var(--accent-border)] whitespace-nowrap cursor-pointer"
               >
-                <Eye className="w-3.5 h-3.5" />
+                <Eye className="w-3.5 h-3.5" strokeWidth={1.75} />
                 <span>เปิดดูมุมมองผู้ปกครอง</span>
               </button>
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--text-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] border border-[var(--border-strong)] whitespace-nowrap cursor-pointer"
                 title="ส่งออกรายชื่อเป็นไฟล์ CSV สำหรับใช้งานใน Excel / Google Sheets"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-3.5 h-3.5" strokeWidth={1.75} />
                 <span>
                   {activeTab === 'pending' ? 'ส่งออกรายชื่อค้างส่ง (CSV)' : 'ส่งออกข้อมูล (CSV)'}
                 </span>
@@ -726,81 +689,76 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
             </div>
           </div>
 
-          {/* 4 Interactive Tab Switchers */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <div className="flex overflow-x-auto no-scrollbar scroll-smooth items-center gap-1.5 p-1 bg-slate-100 rounded-xl pb-1.5 sm:pb-1">
-              {/* Tab: Submitted */}
+          {/* 4 Interactive Tab Switchers + Search */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex overflow-x-auto items-center gap-1 p-1 bg-[var(--bg-subtle)] rounded-lg border border-[var(--border-default)]">
               <button
                 type="button"
                 id="tab-submitted"
                 onClick={() => setActiveTab('submitted')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition shrink-0 ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === 'submitted'
-                    ? 'bg-white text-emerald-800 shadow-xs ring-1 ring-slate-200'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[var(--bg-surface)] text-emerald-800 dark:text-emerald-300 border border-[var(--border-default)] font-semibold'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
                 }`}
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <span>ส่งแล้ว ({totalSubmissions})</span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" strokeWidth={1.75} />
+                <span className="tabular-nums">ส่งแล้ว ({totalSubmissions})</span>
               </button>
 
-              {/* Tab: Pending */}
               <button
                 type="button"
                 id="tab-pending"
                 onClick={() => setActiveTab('pending')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition shrink-0 ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === 'pending'
-                    ? 'bg-white text-amber-900 shadow-xs ring-1 ring-slate-200'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[var(--bg-surface)] text-amber-900 dark:text-amber-300 border border-[var(--border-default)] font-semibold'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
                 }`}
               >
-                <span className="w-2 h-2 rounded-full bg-amber-500" />
-                <span>ยังไม่ได้ส่ง ({pendingCount})</span>
+                <Clock className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" strokeWidth={1.75} />
+                <span className="tabular-nums">ยังไม่ได้ส่ง ({pendingCount})</span>
               </button>
 
-              {/* Tab: All Students */}
               <button
                 type="button"
                 id="tab-all"
                 onClick={() => setActiveTab('all')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition shrink-0 ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === 'all'
-                    ? 'bg-white text-blue-900 shadow-xs ring-1 ring-slate-200'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[var(--bg-surface)] text-[var(--accent-ink)] border border-[var(--border-default)] font-semibold'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
                 }`}
               >
-                <Users className="w-3.5 h-3.5 text-blue-700" />
-                <span>นักเรียนทั้งหมด ({students.length})</span>
+                <Users className="w-3.5 h-3.5 text-[var(--accent-ink)]" strokeWidth={1.75} />
+                <span className="tabular-nums">นักเรียนทั้งหมด ({students.length})</span>
               </button>
 
-              {/* Tab: Logs */}
               <button
                 type="button"
                 id="tab-logs"
                 onClick={() => setActiveTab('logs')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition shrink-0 ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === 'logs'
-                    ? 'bg-white text-slate-900 shadow-xs ring-1 ring-slate-200'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-default)] font-semibold'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
                 }`}
               >
-                <MailCheck className="w-3.5 h-3.5 text-slate-700" />
-                <span>ประวัติเตือน ({reminderLogs.length})</span>
+                <MailCheck className="w-3.5 h-3.5 text-[var(--text-secondary)]" strokeWidth={1.75} />
+                <span className="tabular-nums">ประวัติเตือน ({reminderLogs.length})</span>
               </button>
             </div>
 
-            {/* Search and Filters */}
             {activeTab !== 'logs' && (
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
                 <div className="relative flex-1 sm:flex-initial">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-[var(--text-tertiary)] absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
                   <input
                     type="text"
                     placeholder="ค้นหาชื่อ, เลขที่, ผู้ปกครอง..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-8 pr-3 py-2 sm:py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-blue-500 w-full sm:w-56"
+                    className="pl-8 pr-3 py-2 text-base sm:text-xs bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-default)] rounded-lg focus:bg-[var(--bg-surface)] focus:border-[var(--accent-ink)] w-full sm:w-56"
                   />
                 </div>
 
@@ -808,7 +766,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                   <select
                     value={decisionFilter}
                     onChange={(e) => setDecisionFilter(e.target.value as any)}
-                    className="px-2.5 py-2 sm:py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-hidden"
+                    className="px-3 py-2 text-base sm:text-xs bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-default)] rounded-lg focus:bg-[var(--bg-surface)] focus:border-[var(--accent-ink)]"
                   >
                     <option value="all">ผลตอบรับทั้งหมด</option>
                     <option value="agree">เฉพาะยินยอม</option>
@@ -822,56 +780,69 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           {/* TAB 1: SUBMITTED STUDENTS */}
           {activeTab === 'submitted' && (
             <div className="space-y-3">
-              {/* Mobile Cards View (sm:hidden) */}
-              <div className="sm:hidden space-y-2.5">
+              {/* Mobile Cards View */}
+              <div className="sm:hidden divide-y divide-[var(--border-default)] border border-[var(--border-default)] rounded-lg overflow-hidden">
                 {filteredSubmissions.length === 0 ? (
-                  <div className="text-center py-8 text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-xs">
+                  <div className="text-center py-8 text-[var(--text-secondary)] bg-[var(--bg-canvas)] text-xs">
                     {searchTerm ? 'ไม่พบข้อมูลที่ตรงกับคำค้นหา' : 'ยังไม่มีนักเรียนส่งใบตอบรับสำหรับฟอร์มนี้'}
                   </div>
                 ) : (
                   filteredSubmissions.map((sub) => (
-                    <div key={sub.id} className="bg-slate-50/90 border border-slate-200 rounded-xl p-3.5 space-y-2.5 shadow-2xs">
+                    <div key={sub.id} className="bg-[var(--bg-surface)] p-4 space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-mono text-xs font-bold text-blue-900 bg-white px-2 py-0.5 rounded border border-slate-200">
-                              เลขที่ {sub.studentNumber}
-                            </span>
-                            <span className="text-xs text-slate-500">{sub.studentClass}</span>
+                          <div className="text-xs text-[var(--text-secondary)] font-mono tabular-nums">
+                            เลขที่ {sub.studentNumber} · {sub.studentClass}
                           </div>
-                          <h4 className="text-sm font-bold text-slate-900 mt-1">{sub.studentName}</h4>
+                          <h4 className="text-sm font-semibold text-[var(--text-primary)] mt-0.5">
+                            {sub.studentName}
+                          </h4>
                         </div>
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold text-[11px] shrink-0 ${
+                          className={`inline-flex items-center gap-1 text-xs font-semibold shrink-0 ${
                             sub.decision === 'agree'
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-rose-50 text-rose-700 border border-rose-200'
+                              ? 'text-emerald-700 dark:text-emerald-300'
+                              : 'text-rose-700 dark:text-rose-300'
                           }`}
                         >
-                          {sub.decision === 'agree' ? '✓ ยินยอม' : '✕ ไม่ยินยอม'}
+                          {sub.decision === 'agree' ? (
+                            <>
+                              <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                              <span>ยินยอม</span>
+                            </>
+                          ) : (
+                            <>
+                              <XCircle className="w-3.5 h-3.5" strokeWidth={1.75} />
+                              <span>ไม่ยินยอม</span>
+                            </>
+                          )}
                         </span>
                       </div>
 
-                      <div className="text-xs text-slate-600 space-y-1 pt-1.5 border-t border-slate-200/80">
-                        <div>ผู้ปกครอง: <strong className="text-slate-800">{sub.parentName}</strong> <span className="text-slate-400">({sub.parentRelationship})</span></div>
-                        <div className="flex items-center gap-1 text-slate-500 font-mono">
-                          <Phone className="w-3 h-3 text-slate-400" />
+                      <div className="text-xs text-[var(--text-secondary)] space-y-1">
+                        <div>
+                          ผู้ปกครอง: <strong className="text-[var(--text-primary)]">{sub.parentName}</strong> ({sub.parentRelationship})
+                        </div>
+                        <div className="flex items-center gap-1.5 font-mono">
+                          <Phone className="w-3 h-3 text-[var(--text-tertiary)]" strokeWidth={1.75} />
                           <span>{sub.parentPhone}</span>
                         </div>
-                        <div className="text-[11px] text-slate-400">
-                          ส่งเมื่อ: {formatThaiDateTime(sub.signedAt)}
+                        <div className="text-[11px] text-[var(--text-tertiary)] tabular-nums">
+                          ส่งเมื่อ {formatThaiDateTime(sub.signedAt)}
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/50">
-                        <span className="font-mono text-[10px] text-slate-400">#{sub.confirmationCode}</span>
+                      <div className="flex items-center justify-between pt-2 border-t border-[var(--border-default)]">
+                        <span className="font-mono text-xs text-[var(--text-tertiary)] tabular-nums">
+                          {sub.confirmationCode}
+                        </span>
                         <button
                           type="button"
                           onClick={() => setViewingSubmission(sub)}
-                          className="inline-flex items-center gap-1 text-xs font-bold text-blue-800 bg-white hover:bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200 shadow-2xs transition"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)] bg-[var(--accent-soft)] hover:bg-[var(--accent-soft-hover)] px-3 py-1.5 rounded-lg border border-[var(--accent-border)] cursor-pointer"
                         >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>ดูใบตอบรับ & ลายเซ็น</span>
+                          <Eye className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          <span>ดูใบตอบรับ</span>
                         </button>
                       </div>
                     </div>
@@ -879,71 +850,75 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 )}
               </div>
 
-              {/* Desktop / Tablet Table View (hidden sm:block) */}
-              <div className="hidden sm:block border border-slate-200 rounded-xl overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-700 min-w-[700px]">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px]">
+              {/* Desktop / Tablet Table View */}
+              <div className="hidden sm:block border border-[var(--border-default)] rounded-lg overflow-x-auto">
+                <table className="w-full text-left text-xs text-[var(--text-primary)] min-w-[720px] tabular-nums">
+                  <thead className="bg-[var(--bg-canvas)] border-b border-[var(--border-default)] text-[var(--text-secondary)] font-semibold">
                     <tr>
-                      <th className="px-3.5 py-3">เลขที่</th>
-                      <th className="px-3.5 py-3">ชื่อนักเรียน</th>
-                      <th className="px-3.5 py-3">ชั้น</th>
-                      <th className="px-3.5 py-3">ผู้ปกครองผู้ลงชื่อ</th>
-                      <th className="px-3.5 py-3">เบอร์ติดต่อ</th>
-                      <th className="px-3.5 py-3">การตัดสินใจ</th>
-                      <th className="px-3.5 py-3">เวลาที่ส่ง</th>
-                      <th className="px-3.5 py-3 text-center">ลายมือชื่อ</th>
-                      <th className="px-3.5 py-3 text-right">รหัสยืนยัน</th>
+                      <th className="px-4 py-3">เลขที่</th>
+                      <th className="px-4 py-3">ชื่อนักเรียน</th>
+                      <th className="px-4 py-3">ชั้น</th>
+                      <th className="px-4 py-3">ผู้ปกครองผู้ลงชื่อ</th>
+                      <th className="px-4 py-3">เบอร์ติดต่อ</th>
+                      <th className="px-4 py-3">การตัดสินใจ</th>
+                      <th className="px-4 py-3">เวลาที่ส่ง</th>
+                      <th className="px-4 py-3 text-center">ลายมือชื่อ</th>
+                      <th className="px-4 py-3 text-right">รหัสยืนยัน</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[var(--border-default)]">
                     {filteredSubmissions.length === 0 ? (
                       <tr>
-                        <td colSpan={9} className="text-center py-10 text-slate-400">
+                        <td colSpan={9} className="text-center py-10 text-[var(--text-secondary)]">
                           {searchTerm ? 'ไม่พบข้อมูลที่ตรงกับคำค้นหา' : 'ยังไม่มีนักเรียนส่งใบตอบรับสำหรับฟอร์มนี้'}
                         </td>
                       </tr>
                     ) : (
                       filteredSubmissions.map((sub) => (
-                        <tr key={sub.id} className="hover:bg-slate-50/80 transition">
-                          <td className="px-3.5 py-3 font-mono font-bold text-slate-800">{sub.studentNumber}</td>
-                          <td className="px-3.5 py-3 font-medium text-slate-900">
-                            {sub.studentName}
-                          </td>
-                          <td className="px-3.5 py-3">{sub.studentClass}</td>
-                          <td className="px-3.5 py-3">
+                        <tr key={sub.id} className="hover:bg-[var(--bg-canvas)]">
+                          <td className="px-4 py-3 font-mono font-semibold">{sub.studentNumber}</td>
+                          <td className="px-4 py-3 font-medium">{sub.studentName}</td>
+                          <td className="px-4 py-3 text-[var(--text-secondary)]">{sub.studentClass}</td>
+                          <td className="px-4 py-3">
                             {sub.parentName}{' '}
-                            <span className="text-[11px] text-slate-400">
-                              ({sub.parentRelationship})
-                            </span>
+                            <span className="text-[var(--text-tertiary)]">({sub.parentRelationship})</span>
                           </td>
-                          <td className="px-3.5 py-3 text-slate-600 font-mono">
-                            {sub.parentPhone}
-                          </td>
-                          <td className="px-3.5 py-3">
+                          <td className="px-4 py-3 text-[var(--text-secondary)] font-mono">{sub.parentPhone}</td>
+                          <td className="px-4 py-3">
                             <span
-                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-semibold text-[11px] ${
+                              className={`inline-flex items-center gap-1 font-medium ${
                                 sub.decision === 'agree'
-                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                  : 'bg-rose-50 text-rose-700 border border-rose-200'
+                                  ? 'text-emerald-700 dark:text-emerald-300'
+                                  : 'text-rose-700 dark:text-rose-300'
                               }`}
                             >
-                              {sub.decision === 'agree' ? '✓ ยินยอม' : '✕ ไม่ยินยอม'}
+                              {sub.decision === 'agree' ? (
+                                <>
+                                  <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                                  <span>ยินยอม</span>
+                                </>
+                              ) : (
+                                <>
+                                  <XCircle className="w-3.5 h-3.5" strokeWidth={1.75} />
+                                  <span>ไม่ยินยอม</span>
+                                </>
+                              )}
                             </span>
                           </td>
-                          <td className="px-3.5 py-3 text-slate-500">
+                          <td className="px-4 py-3 text-[var(--text-secondary)]">
                             {formatThaiDateTime(sub.signedAt)}
                           </td>
-                          <td className="px-3.5 py-3 text-center">
+                          <td className="px-4 py-3 text-center">
                             <button
                               type="button"
                               onClick={() => setViewingSubmission(sub)}
-                              className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg border border-blue-200 transition"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-ink)] hover:underline cursor-pointer"
                             >
-                              <Eye className="w-3 h-3" />
+                              <Eye className="w-3.5 h-3.5" strokeWidth={1.75} />
                               <span>ดูใบตอบรับ</span>
                             </button>
                           </td>
-                          <td className="px-3.5 py-3 text-right font-mono text-[11px] text-slate-500">
+                          <td className="px-4 py-3 text-right font-mono text-[var(--text-secondary)]">
                             {sub.confirmationCode}
                           </td>
                         </tr>
@@ -955,37 +930,36 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
             </div>
           )}
 
-          {/* TAB 2: PENDING STUDENTS (คนยังไม่ได้ส่ง) */}
+          {/* TAB 2: PENDING STUDENTS */}
           {activeTab === 'pending' && (
             <div className="space-y-3">
-              {/* Alert header with bulk reminder button */}
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-xs text-amber-900">
-                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+              <div className="bg-[var(--banner-warn-bg)] border border-[var(--banner-warn-border)] rounded-lg p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-xs text-amber-950 dark:text-amber-200">
+                  <AlertCircle className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0" strokeWidth={1.75} />
                   <span>
-                    พบนักเรียนที่ยังไม่ได้ส่งแบบตอบรับจำนวน <strong>{pendingCount} คน</strong> จากเป้าหมาย {totalExpected} คน (ระดับชั้น {activeForm.targetClass})
+                    พบนักเรียนที่ยังไม่ได้ส่งแบบตอบรับ <strong className="tabular-nums">{pendingCount} คน</strong> จากเป้าหมาย {totalExpected} คน ({activeForm.targetClass})
                   </span>
                 </div>
                 {pendingCount > 0 && (
                   <button
                     type="button"
                     onClick={() => onOpenReminderModal(activeForm)}
-                    className="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition shrink-0"
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-700 hover:bg-rose-800 text-white whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <Send className="w-3.5 h-3.5" />
-                    <span>เปิดหน้าต่างส่งแจ้งเตือนทั้ง {pendingCount} คน</span>
+                    <Send className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    <span>ส่งแจ้งเตือนทั้ง {pendingCount} คน</span>
                   </button>
                 )}
               </div>
 
-              {/* Mobile Cards View for Pending (sm:hidden) */}
-              <div className="sm:hidden space-y-2.5">
+              {/* Mobile Cards View */}
+              <div className="sm:hidden divide-y divide-[var(--border-default)] border border-[var(--border-default)] rounded-lg overflow-hidden">
                 {filteredPendingStudents.length === 0 ? (
-                  <div className="text-center py-8 text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-xs">
+                  <div className="text-center py-8 text-[var(--text-secondary)] bg-[var(--bg-canvas)] text-xs">
                     {pendingStudents.length === 0 ? (
-                      <div className="text-emerald-700 font-bold">
-                        🎉 ยอดเยี่ยม! นักเรียนทุกคนส่งแบบตอบรับครบแล้ว
-                      </div>
+                      <span className="text-emerald-700 dark:text-emerald-300 font-semibold">
+                        นักเรียนทุกคนส่งแบบตอบรับครบแล้ว
+                      </span>
                     ) : (
                       'ไม่พบรายชื่อที่ตรงกับคำค้นหา'
                     )}
@@ -1000,48 +974,46 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                     const reminderCount = remindersForStudent.length;
 
                     return (
-                      <div key={std.id} className="bg-amber-50/50 border border-amber-200/90 rounded-xl p-3.5 space-y-2.5 shadow-2xs">
+                      <div key={std.id} className="bg-[var(--bg-surface)] p-4 space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-mono text-xs font-bold text-amber-950 bg-white px-2 py-0.5 rounded border border-amber-200">
-                                เลขที่ {std.number}
-                              </span>
-                              <span className="text-xs text-slate-500">{std.classroom}</span>
+                            <div className="text-xs font-mono text-[var(--text-secondary)] tabular-nums">
+                              เลขที่ {std.number} · {std.classroom}
                             </div>
-                            <h4 className="text-sm font-bold text-slate-900 mt-1">{std.name}</h4>
+                            <h4 className="text-sm font-semibold text-[var(--text-primary)] mt-0.5">
+                              {std.name}
+                            </h4>
                           </div>
-                          <span className="text-[10px] font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full shrink-0 border border-amber-200">
-                            ⏳ ยังไม่ส่ง
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 dark:text-amber-300 shrink-0">
+                            <Clock className="w-3.5 h-3.5" strokeWidth={1.75} />
+                            <span>ยังไม่ส่ง</span>
                           </span>
                         </div>
 
-                        <div className="text-xs text-slate-600 space-y-1 pt-1.5 border-t border-amber-200/60">
-                          <div>ผู้ปกครอง: <strong className="text-slate-800">{std.parentName}</strong></div>
-                          <div className="flex items-center gap-1 text-slate-600 font-mono">
-                            <Phone className="w-3 h-3 text-slate-400" />
+                        <div className="text-xs text-[var(--text-secondary)] space-y-1">
+                          <div>
+                            ผู้ปกครอง: <strong className="text-[var(--text-primary)]">{std.parentName}</strong>
+                          </div>
+                          <div className="flex items-center gap-1.5 font-mono">
+                            <Phone className="w-3 h-3 text-[var(--text-tertiary)]" strokeWidth={1.75} />
                             <span>{std.parentPhone}</span>
                           </div>
-                          <div className="flex items-center gap-1 text-slate-600 font-mono truncate">
-                            <Mail className="w-3 h-3 text-slate-400 shrink-0" />
+                          <div className="flex items-center gap-1.5 font-mono truncate">
+                            <Mail className="w-3 h-3 text-[var(--text-tertiary)] shrink-0" strokeWidth={1.75} />
                             <span className="truncate">{std.parentEmail}</span>
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between pt-1.5 border-t border-amber-200/50">
-                          <span className="text-[11px] text-slate-500">
-                            {reminderCount > 0 ? (
-                              <span className="text-blue-800 font-medium">เตือนแล้ว {reminderCount} ครั้ง</span>
-                            ) : (
-                              'ยังไม่เคยเตือน'
-                            )}
+                        <div className="flex items-center justify-between pt-2 border-t border-[var(--border-default)]">
+                          <span className="text-xs text-[var(--text-tertiary)]">
+                            {reminderCount > 0 ? `เตือนแล้ว ${reminderCount} ครั้ง` : 'ยังไม่เคยเตือน'}
                           </span>
                           <button
                             type="button"
                             onClick={() => onOpenReminderModal(activeForm, std.id)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-xs transition"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-rose-700 hover:bg-rose-800 cursor-pointer"
                           >
-                            <Send className="w-3 h-3" />
+                            <Send className="w-3 h-3" strokeWidth={1.75} />
                             <span>เตือน Gmail</span>
                           </button>
                         </div>
@@ -1051,29 +1023,29 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 )}
               </div>
 
-              {/* Desktop / Tablet Table View (hidden sm:block) */}
-              <div className="hidden sm:block border border-slate-200 rounded-xl overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-700 min-w-[700px]">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px]">
+              {/* Desktop / Tablet Table View */}
+              <div className="hidden sm:block border border-[var(--border-default)] rounded-lg overflow-x-auto">
+                <table className="w-full text-left text-xs text-[var(--text-primary)] min-w-[700px] tabular-nums">
+                  <thead className="bg-[var(--bg-canvas)] border-b border-[var(--border-default)] text-[var(--text-secondary)] font-semibold">
                     <tr>
-                      <th className="px-3.5 py-3">เลขที่</th>
-                      <th className="px-3.5 py-3">ชื่อนักเรียน</th>
-                      <th className="px-3.5 py-3">ชั้น</th>
-                      <th className="px-3.5 py-3">ผู้ปกครอง</th>
-                      <th className="px-3.5 py-3">เบอร์ติดต่อ</th>
-                      <th className="px-3.5 py-3">อีเมลติดต่อ</th>
-                      <th className="px-3.5 py-3">ประวัติเตือน</th>
-                      <th className="px-3.5 py-3 text-right">ดำเนินการ</th>
+                      <th className="px-4 py-3">เลขที่</th>
+                      <th className="px-4 py-3">ชื่อนักเรียน</th>
+                      <th className="px-4 py-3">ชั้น</th>
+                      <th className="px-4 py-3">ผู้ปกครอง</th>
+                      <th className="px-4 py-3">เบอร์ติดต่อ</th>
+                      <th className="px-4 py-3">อีเมลติดต่อ</th>
+                      <th className="px-4 py-3">ประวัติเตือน</th>
+                      <th className="px-4 py-3 text-right">ดำเนินการ</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[var(--border-default)]">
                     {filteredPendingStudents.length === 0 ? (
                       <tr>
-                        <td colSpan={8} className="text-center py-10 text-slate-400">
+                        <td colSpan={8} className="text-center py-10 text-[var(--text-secondary)]">
                           {pendingStudents.length === 0 ? (
-                            <div className="text-emerald-700 font-medium">
-                              🎉 ยอดเยี่ยม! นักเรียนทุกคนส่งแบบตอบรับครบแล้ว
-                            </div>
+                            <span className="text-emerald-700 dark:text-emerald-300 font-semibold">
+                              นักเรียนทุกคนส่งแบบตอบรับครบแล้ว
+                            </span>
                           ) : (
                             'ไม่พบรายชื่อที่ตรงกับคำค้นหา'
                           )}
@@ -1089,44 +1061,30 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                         const reminderCount = remindersForStudent.length;
 
                         return (
-                          <tr key={std.id} className="hover:bg-slate-50/80 transition">
-                            <td className="px-3.5 py-3 font-mono font-bold text-slate-800">{std.number}</td>
-                            <td className="px-3.5 py-3 font-medium text-slate-900">
-                              {std.name}
-                            </td>
-                            <td className="px-3.5 py-3">{std.classroom}</td>
-                            <td className="px-3.5 py-3">{std.parentName}</td>
-                            <td className="px-3.5 py-3 text-slate-600 font-mono">
-                              <span className="flex items-center gap-1">
-                                <Phone className="w-3 h-3 text-slate-400" />
-                                <span>{std.parentPhone}</span>
-                              </span>
-                            </td>
-                            <td className="px-3.5 py-3 text-slate-600 font-mono">
-                              <span className="flex items-center gap-1">
-                                <Mail className="w-3 h-3 text-slate-400" />
-                                <span>{std.parentEmail}</span>
-                              </span>
-                            </td>
-                            <td className="px-3.5 py-3">
+                          <tr key={std.id} className="hover:bg-[var(--bg-canvas)]">
+                            <td className="px-4 py-3 font-mono font-semibold">{std.number}</td>
+                            <td className="px-4 py-3 font-medium">{std.name}</td>
+                            <td className="px-4 py-3 text-[var(--text-secondary)]">{std.classroom}</td>
+                            <td className="px-4 py-3">{std.parentName}</td>
+                            <td className="px-4 py-3 text-[var(--text-secondary)] font-mono">{std.parentPhone}</td>
+                            <td className="px-4 py-3 text-[var(--text-secondary)] font-mono">{std.parentEmail}</td>
+                            <td className="px-4 py-3">
                               {reminderCount > 0 ? (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
+                                <span className="font-medium text-[var(--accent-ink)]">
                                   เตือนแล้ว {reminderCount} ครั้ง
                                 </span>
                               ) : (
-                                <span className="text-[11px] text-slate-400">
-                                  ยังไม่เคยเตือน
-                                </span>
+                                <span className="text-[var(--text-tertiary)]">ยังไม่เคยเตือน</span>
                               )}
                             </td>
-                            <td className="px-3.5 py-3 text-right">
+                            <td className="px-4 py-3 text-right">
                               <button
                                 type="button"
                                 onClick={() => onOpenReminderModal(activeForm, std.id)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition shadow-2xs"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/60 cursor-pointer"
                                 title="เปิดหน้าต่างส่งอีเมลแจ้งเตือนถึงผู้ปกครองคนนี้โดยเฉพาะ"
                               >
-                                <Send className="w-3 h-3" />
+                                <Send className="w-3 h-3" strokeWidth={1.75} />
                                 <span>เตือน Gmail</span>
                               </button>
                             </td>
@@ -1140,13 +1098,13 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
             </div>
           )}
 
-          {/* TAB 3: ALL STUDENTS IN CLASS (แสดงสถานะของทุกคน) */}
+          {/* TAB 3: ALL STUDENTS IN CLASS */}
           {activeTab === 'all' && (
             <div className="space-y-3">
-              {/* Mobile Cards View for All Students (sm:hidden) */}
-              <div className="sm:hidden space-y-2.5">
+              {/* Mobile Cards View */}
+              <div className="sm:hidden divide-y divide-[var(--border-default)] border border-[var(--border-default)] rounded-lg overflow-hidden">
                 {filteredAllStudents.length === 0 ? (
-                  <div className="text-center py-8 text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-xs">
+                  <div className="text-center py-8 text-[var(--text-secondary)] bg-[var(--bg-canvas)] text-xs">
                     ไม่พบข้อมูลนักเรียนที่ตรงกับคำค้นหา
                   </div>
                 ) : (
@@ -1155,53 +1113,54 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       (s) => s.studentName.trim().toLowerCase() === std.name.trim().toLowerCase()
                     );
                     return (
-                      <div key={std.id} className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5 shadow-2xs">
+                      <div key={std.id} className="bg-[var(--bg-surface)] p-4 space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-mono text-xs font-bold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-                                เลขที่ {std.number}
-                              </span>
-                              <span className="text-xs text-slate-500">{std.classroom}</span>
+                            <div className="text-xs font-mono text-[var(--text-secondary)] tabular-nums">
+                              เลขที่ {std.number} · {std.classroom}
                             </div>
-                            <h4 className="text-sm font-bold text-slate-900 mt-1">{std.name}</h4>
+                            <h4 className="text-sm font-semibold text-[var(--text-primary)] mt-0.5">
+                              {std.name}
+                            </h4>
                           </div>
                           {sub ? (
                             <span
-                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold text-[10px] shrink-0 ${
+                              className={`inline-flex items-center gap-1 text-xs font-semibold shrink-0 ${
                                 sub.decision === 'agree'
-                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                  : 'bg-rose-50 text-rose-700 border border-rose-200'
+                                  ? 'text-emerald-700 dark:text-emerald-300'
+                                  : 'text-rose-700 dark:text-rose-300'
                               }`}
                             >
-                              {sub.decision === 'agree' ? '✓ ยินยอม' : '✕ ไม่ยินยอม'}
+                              {sub.decision === 'agree' ? 'ยินยอม' : 'ไม่ยินยอม'}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold text-[10px] bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
-                              <Clock className="w-3 h-3" />
-                              ยังไม่ส่ง
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 dark:text-amber-300 shrink-0">
+                              <Clock className="w-3.5 h-3.5" strokeWidth={1.75} />
+                              <span>ยังไม่ส่ง</span>
                             </span>
                           )}
                         </div>
 
-                        <div className="text-xs text-slate-600 pt-1 border-t border-slate-200/80 flex items-center justify-between">
-                          <span>ผู้ปกครอง: <strong className="text-slate-800">{std.parentName}</strong></span>
+                        <div className="text-xs text-[var(--text-secondary)] pt-2 border-t border-[var(--border-default)] flex items-center justify-between">
+                          <span>
+                            ผู้ปกครอง: <strong className="text-[var(--text-primary)]">{std.parentName}</strong>
+                          </span>
                           {sub ? (
                             <button
                               type="button"
                               onClick={() => setViewingSubmission(sub)}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 bg-white px-2.5 py-1 rounded-lg border border-blue-200"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-ink)] bg-[var(--accent-soft)] px-2.5 py-1.5 rounded-lg border border-[var(--accent-border)] cursor-pointer"
                             >
-                              <Eye className="w-3 h-3" />
+                              <Eye className="w-3.5 h-3.5" strokeWidth={1.75} />
                               <span>ดูใบตอบรับ</span>
                             </button>
                           ) : (
                             <button
                               type="button"
                               onClick={() => onOpenReminderModal(activeForm, std.id)}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-800/60 cursor-pointer"
                             >
-                              <Send className="w-3 h-3" />
+                              <Send className="w-3.5 h-3.5" strokeWidth={1.75} />
                               <span>เตือน Gmail</span>
                             </button>
                           )}
@@ -1212,24 +1171,24 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 )}
               </div>
 
-              {/* Desktop / Tablet Table View (hidden sm:block) */}
-              <div className="hidden sm:block border border-slate-200 rounded-xl overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-700 min-w-[700px]">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px]">
+              {/* Desktop / Tablet Table View */}
+              <div className="hidden sm:block border border-[var(--border-default)] rounded-lg overflow-x-auto">
+                <table className="w-full text-left text-xs text-[var(--text-primary)] min-w-[700px] tabular-nums">
+                  <thead className="bg-[var(--bg-canvas)] border-b border-[var(--border-default)] text-[var(--text-secondary)] font-semibold">
                     <tr>
-                      <th className="px-3.5 py-3">เลขที่</th>
-                      <th className="px-3.5 py-3">ชื่อนักเรียน</th>
-                      <th className="px-3.5 py-3">ชั้น</th>
-                      <th className="px-3.5 py-3">ผู้ปกครอง</th>
-                      <th className="px-3.5 py-3">เบอร์ติดต่อ</th>
-                      <th className="px-3.5 py-3">สถานะการส่งแบบตอบรับ</th>
-                      <th className="px-3.5 py-3 text-right">การจัดการ</th>
+                      <th className="px-4 py-3">เลขที่</th>
+                      <th className="px-4 py-3">ชื่อนักเรียน</th>
+                      <th className="px-4 py-3">ชั้น</th>
+                      <th className="px-4 py-3">ผู้ปกครอง</th>
+                      <th className="px-4 py-3">เบอร์ติดต่อ</th>
+                      <th className="px-4 py-3">สถานะการส่งแบบตอบรับ</th>
+                      <th className="px-4 py-3 text-right">การจัดการ</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[var(--border-default)]">
                     {filteredAllStudents.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="text-center py-10 text-slate-400">
+                        <td colSpan={7} className="text-center py-10 text-[var(--text-secondary)]">
                           ไม่พบข้อมูลนักเรียนที่ตรงกับคำค้นหา
                         </td>
                       </tr>
@@ -1240,51 +1199,57 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                         );
 
                         return (
-                          <tr key={std.id} className="hover:bg-slate-50/80 transition">
-                            <td className="px-3.5 py-3 font-mono font-bold text-slate-800">{std.number}</td>
-                            <td className="px-3.5 py-3 font-medium text-slate-900">
-                              {std.name}
-                            </td>
-                            <td className="px-3.5 py-3">{std.classroom}</td>
-                            <td className="px-3.5 py-3">{std.parentName}</td>
-                            <td className="px-3.5 py-3 text-slate-600 font-mono">
-                              {std.parentPhone}
-                            </td>
-                            <td className="px-3.5 py-3">
+                          <tr key={std.id} className="hover:bg-[var(--bg-canvas)]">
+                            <td className="px-4 py-3 font-mono font-semibold">{std.number}</td>
+                            <td className="px-4 py-3 font-medium">{std.name}</td>
+                            <td className="px-4 py-3 text-[var(--text-secondary)]">{std.classroom}</td>
+                            <td className="px-4 py-3">{std.parentName}</td>
+                            <td className="px-4 py-3 text-[var(--text-secondary)] font-mono">{std.parentPhone}</td>
+                            <td className="px-4 py-3">
                               {sub ? (
                                 <span
-                                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold text-[11px] ${
+                                  className={`inline-flex items-center gap-1 font-medium ${
                                     sub.decision === 'agree'
-                                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                      : 'bg-rose-50 text-rose-700 border border-rose-200'
+                                      ? 'text-emerald-700 dark:text-emerald-300'
+                                      : 'text-rose-700 dark:text-rose-300'
                                   }`}
                                 >
-                                  {sub.decision === 'agree' ? '✓ ส่งแล้ว (ยินยอม)' : '✕ ส่งแล้ว (ไม่ยินยอม)'}
+                                  {sub.decision === 'agree' ? (
+                                    <>
+                                      <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                                      <span>ส่งแล้ว (ยินยอม)</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <XCircle className="w-3.5 h-3.5" strokeWidth={1.75} />
+                                      <span>ส่งแล้ว (ไม่ยินยอม)</span>
+                                    </>
+                                  )}
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold text-[11px] bg-amber-50 text-amber-800 border border-amber-200">
-                                  <Clock className="w-3 h-3" />
+                                <span className="inline-flex items-center gap-1 font-medium text-amber-800 dark:text-amber-300">
+                                  <Clock className="w-3.5 h-3.5" strokeWidth={1.75} />
                                   <span>ยังไม่ได้ส่ง</span>
                                 </span>
                               )}
                             </td>
-                            <td className="px-3.5 py-3 text-right">
+                            <td className="px-4 py-3 text-right">
                               {sub ? (
                                 <button
                                   type="button"
                                   onClick={() => setViewingSubmission(sub)}
-                                  className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg border border-blue-200 transition"
+                                  className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-ink)] hover:underline cursor-pointer"
                                 >
-                                  <Eye className="w-3 h-3" />
+                                  <Eye className="w-3.5 h-3.5" strokeWidth={1.75} />
                                   <span>ดูใบตอบรับ</span>
                                 </button>
                               ) : (
                                 <button
                                   type="button"
                                   onClick={() => onOpenReminderModal(activeForm, std.id)}
-                                  className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg border border-rose-200 transition"
+                                  className="inline-flex items-center gap-1 text-xs font-medium text-rose-700 dark:text-rose-300 hover:underline cursor-pointer"
                                 >
-                                  <Send className="w-3 h-3" />
+                                  <Send className="w-3.5 h-3.5" strokeWidth={1.75} />
                                   <span>เตือน Gmail</span>
                                 </button>
                               )}
@@ -1302,34 +1267,34 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           {/* TAB 4: REMINDER LOGS */}
           {activeTab === 'logs' && (
             <div className="space-y-3">
-              {/* Mobile Cards View for Logs (sm:hidden) */}
-              <div className="sm:hidden space-y-2.5">
+              {/* Mobile Cards View */}
+              <div className="sm:hidden divide-y divide-[var(--border-default)] border border-[var(--border-default)] rounded-lg overflow-hidden">
                 {reminderLogs.length === 0 ? (
-                  <div className="text-center py-8 text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-xs">
+                  <div className="text-center py-8 text-[var(--text-secondary)] bg-[var(--bg-canvas)] text-xs">
                     ยังไม่มีประวัติการส่งแจ้งเตือนในระบบ
                   </div>
                 ) : (
                   reminderLogs.map((log) => (
-                    <div key={log.id} className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 shadow-2xs">
+                    <div key={log.id} className="bg-[var(--bg-surface)] p-4 space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h4 className="text-sm font-bold text-slate-900">{log.studentName}</h4>
-                          <div className="text-xs font-mono text-slate-500">{log.recipientEmail}</div>
+                          <h4 className="text-sm font-semibold text-[var(--text-primary)]">{log.studentName}</h4>
+                          <div className="text-xs font-mono text-[var(--text-secondary)]">{log.recipientEmail}</div>
                         </div>
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          className={`text-xs font-semibold ${
                             log.status === 'success'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-rose-100 text-rose-800'
+                              ? 'text-emerald-700 dark:text-emerald-300'
+                              : 'text-rose-700 dark:text-rose-300'
                           }`}
                         >
                           {log.status === 'success' ? 'ส่งสำเร็จ' : 'ล้มเหลว'}
                         </span>
                       </div>
-                      <div className="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200/80">
+                      <div className="text-xs text-[var(--text-secondary)] bg-[var(--bg-canvas)] p-2.5 rounded-lg border border-[var(--border-default)]">
                         {log.messagePreview}
                       </div>
-                      <div className="text-[10px] text-slate-400 font-mono text-right">
+                      <div className="text-[11px] text-[var(--text-tertiary)] font-mono text-right tabular-nums">
                         {formatThaiDateTime(log.sentAt)}
                       </div>
                     </div>
@@ -1337,53 +1302,47 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 )}
               </div>
 
-              {/* Desktop / Tablet Table View (hidden sm:block) */}
-              <div className="hidden sm:block border border-slate-200 rounded-xl overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-700 min-w-[600px]">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px]">
+              {/* Desktop / Tablet Table View */}
+              <div className="hidden sm:block border border-[var(--border-default)] rounded-lg overflow-x-auto">
+                <table className="w-full text-left text-xs text-[var(--text-primary)] min-w-[600px] tabular-nums">
+                  <thead className="bg-[var(--bg-canvas)] border-b border-[var(--border-default)] text-[var(--text-secondary)] font-semibold">
                     <tr>
-                      <th className="px-3.5 py-3">เวลาที่ส่ง</th>
-                      <th className="px-3.5 py-3">นักเรียน</th>
-                      <th className="px-3.5 py-3">อีเมลผู้รับ</th>
-                      <th className="px-3.5 py-3">ช่องทาง</th>
-                      <th className="px-3.5 py-3">สถานะ</th>
-                      <th className="px-3.5 py-3">รายละเอียด</th>
+                      <th className="px-4 py-3">เวลาที่ส่ง</th>
+                      <th className="px-4 py-3">นักเรียน</th>
+                      <th className="px-4 py-3">อีเมลผู้รับ</th>
+                      <th className="px-4 py-3">ช่องทาง</th>
+                      <th className="px-4 py-3">สถานะ</th>
+                      <th className="px-4 py-3">รายละเอียด</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[var(--border-default)]">
                     {reminderLogs.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="text-center py-10 text-slate-400">
+                        <td colSpan={6} className="text-center py-10 text-[var(--text-secondary)]">
                           ยังไม่มีประวัติการส่งแจ้งเตือนในระบบ
                         </td>
                       </tr>
                     ) : (
                       reminderLogs.map((log) => (
-                        <tr key={log.id} className="hover:bg-slate-50/80 transition">
-                          <td className="px-3.5 py-3 text-slate-500 font-mono">
+                        <tr key={log.id} className="hover:bg-[var(--bg-canvas)]">
+                          <td className="px-4 py-3 text-[var(--text-secondary)] font-mono">
                             {formatThaiDateTime(log.sentAt)}
                           </td>
-                          <td className="px-3.5 py-3 font-medium text-slate-900">
-                            {log.studentName}
-                          </td>
-                          <td className="px-3.5 py-3 font-mono text-slate-600">{log.recipientEmail}</td>
-                          <td className="px-3.5 py-3">
-                            <span className="font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded text-[10px] border border-rose-200">
-                              Gmail API
-                            </span>
-                          </td>
-                          <td className="px-3.5 py-3">
+                          <td className="px-4 py-3 font-medium">{log.studentName}</td>
+                          <td className="px-4 py-3 font-mono text-[var(--text-secondary)]">{log.recipientEmail}</td>
+                          <td className="px-4 py-3 font-medium text-rose-700 dark:text-rose-300">Gmail API</td>
+                          <td className="px-4 py-3">
                             <span
-                              className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+                              className={`font-semibold ${
                                 log.status === 'success'
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-rose-100 text-rose-800'
+                                  ? 'text-emerald-700 dark:text-emerald-300'
+                                  : 'text-rose-700 dark:text-rose-300'
                               }`}
                             >
                               {log.status === 'success' ? 'สำเร็จ' : 'ล้มเหลว'}
                             </span>
                           </td>
-                          <td className="px-3.5 py-3 text-slate-500 truncate max-w-xs">
+                          <td className="px-4 py-3 text-[var(--text-secondary)] truncate max-w-xs">
                             {log.messagePreview}
                           </td>
                         </tr>
@@ -1394,86 +1353,91 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
               </div>
             </div>
           )}
-        </div>
+        </section>
       )}
 
       {/* Signature & Detail Preview Modal */}
       {viewingSubmission && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 max-h-[92vh] overflow-y-auto my-auto">
+        <div className="fixed inset-0 z-50 bg-zinc-950/50 dark:bg-black/70 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-[var(--bg-surface)] rounded-xl max-w-md w-full p-6 shadow-lg border border-[var(--border-default)] relative max-h-[92vh] overflow-y-auto my-auto">
             <button
+              type="button"
               onClick={() => setViewingSubmission(null)}
-              className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition"
+              aria-label="ปิดหน้าต่าง"
+              className="absolute top-4 right-4 p-2 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] rounded-lg hover:bg-[var(--bg-subtle)] cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" strokeWidth={1.75} />
             </button>
 
-            <div className="flex items-center gap-2 text-blue-900 font-semibold text-sm mb-2">
-              <FileCheck className="w-4 h-4" />
-              <span>หลักฐานการลงลายมือชื่อดิจิทัล</span>
+            <div className="flex items-start gap-3 pr-8 pb-4 border-b border-[var(--border-default)]">
+              <div className="w-9 h-9 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-ink)] flex items-center justify-center shrink-0">
+                <FileCheck className="w-4 h-4" strokeWidth={1.75} />
+              </div>
+              <div>
+                <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                  {viewingSubmission.studentName} ({viewingSubmission.studentClass})
+                </h3>
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5 font-mono tabular-nums">
+                  รหัสยืนยัน: {viewingSubmission.confirmationCode}
+                </p>
+              </div>
             </div>
 
-            <h3 className="text-base font-bold text-slate-900">
-              {viewingSubmission.studentName} ({viewingSubmission.studentClass})
-            </h3>
-            <p className="text-xs text-slate-500 mb-4">
-              รหัสยืนยัน: <span className="font-mono">{viewingSubmission.confirmationCode}</span>
-            </p>
-
-            <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs space-y-2 mb-4">
-              <div className="flex justify-between">
-                <span className="text-slate-500">ผู้ปกครอง:</span>
-                <span className="font-semibold text-slate-900">
+            <div className="my-4 divide-y divide-[var(--border-default)] border border-[var(--border-default)] rounded-lg bg-[var(--bg-canvas)] text-xs">
+              <div className="flex justify-between gap-4 px-3.5 py-2.5">
+                <span className="text-[var(--text-secondary)]">ผู้ปกครอง</span>
+                <span className="font-medium text-[var(--text-primary)] text-right">
                   {viewingSubmission.parentName} ({viewingSubmission.parentRelationship})
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">เบอร์ติดต่อ:</span>
-                <span className="font-mono">{viewingSubmission.parentPhone}</span>
+              <div className="flex justify-between gap-4 px-3.5 py-2.5">
+                <span className="text-[var(--text-secondary)]">เบอร์ติดต่อ</span>
+                <span className="font-mono text-[var(--text-primary)]">{viewingSubmission.parentPhone}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">ผลการตัดสินใจ:</span>
+              <div className="flex justify-between gap-4 px-3.5 py-2.5">
+                <span className="text-[var(--text-secondary)]">ผลการตัดสินใจ</span>
                 <span
-                  className={`font-bold px-2 py-0.5 rounded text-[11px] ${
+                  className={`font-semibold ${
                     viewingSubmission.decision === 'agree'
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : 'bg-rose-100 text-rose-800'
+                      ? 'text-emerald-700 dark:text-emerald-300'
+                      : 'text-rose-700 dark:text-rose-300'
                   }`}
                 >
                   {viewingSubmission.decision === 'agree' ? 'ยินยอมให้เข้าร่วม' : 'ไม่ยินยอม'}
                 </span>
               </div>
               {viewingSubmission.disagreeReason && (
-                <div className="pt-1 text-rose-700">
+                <div className="px-3.5 py-2.5 text-rose-800 dark:text-rose-200">
                   <strong>เหตุผล:</strong> {viewingSubmission.disagreeReason}
                 </div>
               )}
               {viewingSubmission.medicalNotes && (
-                <div className="pt-1 text-slate-600">
-                  <strong>ข้อมูลสุขภาพ:</strong> {viewingSubmission.medicalNotes}
+                <div className="px-3.5 py-2.5 text-[var(--text-secondary)]">
+                  <strong className="text-[var(--text-primary)]">ข้อมูลสุขภาพ:</strong> {viewingSubmission.medicalNotes}
                 </div>
               )}
             </div>
 
             <div>
-              <span className="text-xs font-medium text-slate-600 block mb-1.5">
-                ภาพลายเซ็นผู้ปกครอง:
+              <span className="text-xs font-medium text-[var(--text-secondary)] block mb-1.5">
+                ภาพลายเซ็นผู้ปกครอง
               </span>
-              <div className="bg-white border-2 border-slate-200 rounded-xl p-3 flex items-center justify-center min-h-24">
+              <div className="bg-white border border-[var(--border-default)] rounded-lg p-3 flex items-center justify-center min-h-24">
                 <img
                   src={viewingSubmission.signatureDataUrl}
                   alt="ลายเซ็น"
                   className="max-h-20 object-contain"
                 />
               </div>
-              <span className="text-[10px] text-slate-400 block text-center mt-1">
-                ลงชื่อเมื่อ: {formatThaiDateTime(viewingSubmission.signedAt)}
+              <span className="text-[11px] text-[var(--text-tertiary)] block text-center mt-1.5 tabular-nums">
+                ลงชื่อเมื่อ {formatThaiDateTime(viewingSubmission.signedAt)}
               </span>
             </div>
 
             <button
+              type="button"
               onClick={() => setViewingSubmission(null)}
-              className="mt-5 w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-medium hover:bg-slate-200 transition"
+              className="mt-5 w-full py-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--text-primary)] text-xs font-medium cursor-pointer"
             >
               ปิดหน้าต่าง
             </button>
